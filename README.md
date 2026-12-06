@@ -82,7 +82,7 @@ framework:
                 secret: ~   # not used by this library; see Security
 ```
 
-Symfony's webhook recipe normally adds the route import for you (`@FrameworkBundle/Resources/config/routing/webhook.xml` with prefix `/webhook`). SNS then posts to `/webhook/sns`; give that HTTPS URL to the SNS subscription.
+Symfony's webhook recipe normally adds the route import for you (`@FrameworkBundle/Resources/config/routing/webhook.php` with prefix `/webhook`). SNS then posts to `/webhook/sns`; give that HTTPS URL to the SNS subscription.
 
 ### Handlers
 
