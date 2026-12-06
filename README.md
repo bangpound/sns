@@ -7,10 +7,9 @@ The library checks that a request comes from SNS, verifies the message signature
 ## Requirements
 
 - PHP >= 8.4
-- Symfony 7.1+ or 8.x: `webhook`, `remote-event`, `http-foundation`, `http-client`, `dependency-injection`
-- `aws/aws-sdk-php` and `aws/aws-php-sns-message-validator`
+- Symfony 7.1+ or 8.x
 
-The Symfony components are dev dependencies of this library, so your application must require them itself.
+The Symfony components and `aws/aws-php-sns-message-validator` are installed with the library. `aws/aws-sdk-php` is optional: install it only if you use `SubscriptionConfirmationApiConsumer`.
 
 ## Installation
 
