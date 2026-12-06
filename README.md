@@ -112,7 +112,7 @@ All three events extend `RemoteEvent\RemoteEvent` and expose:
 - `getSignatureVersion()`, `getSignature()` and `getSigningCertUrl()`.
 - `getSubject()` on `Notification` (signed when present; `null` if absent).
 - `getSubscribeUrl()` and `getToken()` on `SubscriptionConfirmation` and `UnsubscribeConfirmation` (signed).
-- `getUnsubscribeURL()` on `Notification` (**not signed**).
+- `getUnsubscribeURL()` on `Notification` (**not signed**; `null` if absent).
 - `getId()` (the `MessageId`), `getName()` (the SNS `Type`) and `getPayload()` from Symfony's `RemoteEvent`.
 
 The underlying `Bangpound\Sns\Message` is available as `$event->message`, which also holds unsigned fields such as `MessageAttributes`.
