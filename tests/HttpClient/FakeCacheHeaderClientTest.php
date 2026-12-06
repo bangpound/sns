@@ -14,7 +14,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 #[UsesClass(FakeCacheHeaderResponse::class)]
 class FakeCacheHeaderClientTest extends TestCase
 {
-    private $url = 'https://jsonplaceholder.typicode.com/posts/1';
+    private string $url = 'https://jsonplaceholder.typicode.com/posts/1';
 
     public function testRequestReturnsFakedCacheHeadersResponseInstance(): void
     {

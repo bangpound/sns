@@ -26,9 +26,9 @@ class SubscriptionConfirmationHttpGetConsumer implements ConsumerInterface, Logg
             throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', SubscriptionConfirmation::class, $event::class));
         }
 
-        $this->logger->debug($event->getMessage(), ['sns' => $event->getPayload()]);
+        $this->logger?->debug($event->getMessage(), ['sns' => $event->getPayload()]);
         // Confirm the subscription by sending a GET request to the SubscribeURL
         $response = $this->httpClient->request('GET', $event->getSubscribeUrl());
-        $this->logger->info($response->getContent());
+        $this->logger?->info($response->getContent());
     }
 }

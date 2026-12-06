@@ -10,6 +10,9 @@ final class FakeCacheHeaderClient implements HttpClientInterface
 {
     use DecoratorTrait;
 
+    /**
+     * @param array<string, mixed> $options
+     */
     public function request(string $method, string $url, array $options = []): ResponseInterface
     {
         $response = $this->client->request($method, $url, $options);

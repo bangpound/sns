@@ -31,6 +31,9 @@ readonly class FakeCacheHeaderResponse implements ResponseInterface
         return $this->response->getContent($throw);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function toArray(bool $throw = true): array
     {
         return $this->response->toArray($throw);

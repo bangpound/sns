@@ -26,7 +26,7 @@ class SubscriptionConfirmationApiConsumer implements ConsumerInterface, LoggerAw
             throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', SubscriptionConfirmation::class, $event::class));
         }
 
-        $this->logger->debug($event->getMessage(), ['sns' => $event->getPayload()]);
+        $this->logger?->debug($event->getMessage(), ['sns' => $event->getPayload()]);
         // There are two ways to confirm the subscription, and the method determines how unsubscribes
         // can work. See https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.prepare.html
         try {
@@ -35,9 +35,9 @@ class SubscriptionConfirmationApiConsumer implements ConsumerInterface, LoggerAw
                 'Token' => $event->getToken(),
                 'TopicArn' => $event->getTopicArn(),
             ]);
-            $this->logger->notice('Confirmed subscription {SubscriptionArn}', $result->toArray());
+            $this->logger?->notice('Confirmed subscription {SubscriptionArn}', $result->toArray());
         } catch (\Throwable $e) {
-            $this->logger->error($e->getMessage(), ['exception' => $e]);
+            $this->logger?->error($e->getMessage(), ['exception' => $e]);
             throw $e;
         }
     }

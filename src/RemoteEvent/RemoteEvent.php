@@ -34,6 +34,9 @@ abstract class RemoteEvent extends BaseRemoteEvent implements \JsonSerializable
         return new \DateTimeImmutable($this->message['Timestamp']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->message->toArray();

@@ -5,14 +5,15 @@ namespace Bangpound\Sns;
 use Aws\Sns\Message as BaseMessage;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 class Message extends BaseMessage
 {
     /**
      * Creates a Message object from a JSON-decodable string.
      *
      * @param string $requestBody
-     *
-     * @return Message
      */
     #[\Override]
     public static function fromJsonString($requestBody): static
