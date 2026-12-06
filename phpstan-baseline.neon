@@ -1,0 +1,385 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method Bangpound\\Sns\\HttpClient\\FakeCacheHeaderClient\:\:request\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/HttpClient/FakeCacheHeaderClient.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\HttpClient\\FakeCacheHeaderResponse\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/HttpClient/FakeCacheHeaderResponse.php
+
+		-
+			message: '#^PHPDoc tag @return with type Bangpound\\Sns\\Message is not subtype of native type static\(Bangpound\\Sns\\Message\)\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: src/Message.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: src/Message.php
+
+		-
+			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Messenger/MessageDecoder.php
+
+		-
+			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Messenger/MessageDecoder.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Messenger\\MessageDecoder\:\:applyPatternAndBuildMatch\(\) has parameter \$match with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Messenger/MessageDecoder.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Messenger\\MessageDecoder\:\:buildMatchFromMapping\(\) has parameter \$mapping with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Messenger/MessageDecoder.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Messenger\\MessageDecoder\:\:buildMatchFromMapping\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Messenger/MessageDecoder.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Messenger\\MessageDecoder\:\:matches\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Messenger/MessageDecoder.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\RemoteEvent\\PayloadConverter\:\:convert\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/RemoteEvent/PayloadConverter.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\RemoteEvent\\RemoteEvent\:\:jsonSerialize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/RemoteEvent/RemoteEvent.php
+
+		-
+			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/RemoteEvent/SubscriptionConfirmationApiConsumer.php
+
+		-
+			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/RemoteEvent/SubscriptionConfirmationApiConsumer.php
+
+		-
+			message: '#^Cannot call method notice\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/RemoteEvent/SubscriptionConfirmationApiConsumer.php
+
+		-
+			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/RemoteEvent/SubscriptionConfirmationHttpGetConsumer.php
+
+		-
+			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/RemoteEvent/SubscriptionConfirmationHttpGetConsumer.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\RemoteEvent\\RemoteEvent\:\:getMessage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/RemoteEvent/UnsubscribeConfirmationConsumer.php
+
+		-
+			message: '#^Cannot call method notice\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/RemoteEvent/UnsubscribeConfirmationConsumer.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/CertificateClientTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderClientTest\:\:testRequestReturnsFakedCacheHeadersResponseInstance\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderClientTest.php
+
+		-
+			message: '#^Property Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderClientTest\:\:\$url has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderClientTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testCancelDelegatesToInnerResponse\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testGetContent\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testGetHeadersContainsFakedCacheHeader\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testGetInfoDelegatesToInnerResponse\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testGetInfoWithNullReturnsArray\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testGetStatusCode\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\HttpClient\\FakeCacheHeaderResponseTest\:\:testToArray\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/HttpClient/FakeCacheHeaderResponseTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:testHandlesNullSubject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:testLogsErrorAndSkipsOnInvalidRegexPattern\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:testReturnsMessageClassNameFromTopicArn\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:testThrowsWhenNoMappingMatchesTopic\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:testTopicArnPatternWithForwardSlash\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Parameter \#1 \$map of class Bangpound\\Sns\\Messenger\\MessageDecoder constructor expects array\<array\{topic_arn\: array\<string\>, subject\: array\<string\>, type\: string\}\>, array\{array\{factory\: ''test'', topic_arn\: array\{''\(\?P\<invalid''\}, subject\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Parameter \#1 \$map of class Bangpound\\Sns\\Messenger\\MessageDecoder constructor expects array\<array\{topic_arn\: array\<string\>, subject\: array\<string\>, type\: string\}\>, array\{array\{factory\: ''test'', topic_arn\: array\{''arn\:aws\:sns\:us\-east…''\}, subject\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Property Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:\$map type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Property Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:\$serviceLocator with generic class Symfony\\Component\\DependencyInjection\\ServiceLocator does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Messenger/MessageDecoderTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\ConsumerTest\:\:testConsumesNotification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/ConsumerTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\ConsumerTest\:\:testConsumesSubscriptionConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/ConsumerTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\ConsumerTest\:\:testConsumesUnsubscribeConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/ConsumerTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\ConsumerTest\:\:testRejectsNonSnsRemoteEvent\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/ConsumerTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\ConsumerTest\:\:testSkipsEventWithNoRegisteredHandler\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/ConsumerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/RemoteEvent/NotificationTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\NotificationTest\:\:makeMessage\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/RemoteEvent/NotificationTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\PayloadConverterTest\:\:testConvertsNotification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/PayloadConverterTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\PayloadConverterTest\:\:testConvertsPayload\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/PayloadConverterTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\PayloadConverterTest\:\:testConvertsUnsubscribeConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/PayloadConverterTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\PayloadConverterTest\:\:testRejectsUnknownType\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/PayloadConverterTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RemoteEvent\\UnsubscribeConfirmationConsumerTest\:\:testConsumesMessageAndLogsContents\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RemoteEvent/UnsubscribeConfirmationConsumerTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testDoesNotMatchInvalidMessageType\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testDoesNotMatchMissingMessageIdHeader\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testDoesNotMatchMissingMessageTypeHeader\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testDoesNotMatchMissingTopicArnHeader\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testDoesNotMatchNotificationWithoutSubscriptionArnHeader\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testMatchesNotification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testMatchesSubscriptionConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\RequestMatcher\\SnsHeaderRequestMatcherTest\:\:testMatchesUnsubscribeConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/RequestMatcher/SnsHeaderRequestMatcherTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Webhook\\RequestParserTest\:\:testParsesNotification\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Webhook/RequestParserTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Webhook\\RequestParserTest\:\:testParsesSubscriptionConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Webhook/RequestParserTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Webhook\\RequestParserTest\:\:testParsesUnsubscribeConfirmation\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Webhook/RequestParserTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Webhook\\RequestParserTest\:\:testRejectsMessagesWithIncorrectSignature\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Webhook/RequestParserTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Webhook\\RequestParserTest\:\:testRejectsNonJsonRequest\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Webhook/RequestParserTest.php
+
+		-
+			message: '#^Method Bangpound\\Sns\\Tests\\Webhook\\RequestParserTest\:\:testRejectsNonPostRequest\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/Webhook/RequestParserTest.php
