@@ -13,9 +13,17 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * Returns false on any failure, which is the value the validator treats as
  * "cannot get the certificate" (it then throws InvalidSnsMessageException).
  * Only successful responses that look like a PEM certificate are cached.
+ *
+ * Pass an instance as the `$certClient` argument of Aws\Sns\MessageValidator;
+ * left unset there, the validator falls back to file_get_contents(). Requests
+ * use TLS verification, no redirects, a 5 s timeout and a 10 s total limit.
  */
 readonly class CertificateClient
 {
+    /**
+     * @param CacheInterface|null $cache optional; without it every call hits the network
+     * @param int                 $ttl   cache lifetime in seconds
+     */
     public function __construct(
         private HttpClientInterface $httpClient,
         private ?CacheInterface $cache = null,
@@ -23,6 +31,11 @@ readonly class CertificateClient
     ) {
     }
 
+    /**
+     * @param string $certUrl the SigningCertURL (host already checked by the validator)
+     *
+     * @return string|false the PEM certificate, or false on any failure
+     */
     public function __invoke(string $certUrl): string|false
     {
         if (null === $this->cache) {

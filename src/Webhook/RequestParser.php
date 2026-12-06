@@ -18,6 +18,20 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
 use Symfony\Component\Webhook\Client\AbstractRequestParser;
 use Symfony\Component\Webhook\Exception\RejectWebhookException;
 
+/**
+ * Webhook request parser for AWS SNS HTTP(S) deliveries.
+ *
+ * Rejects with a 406 RejectWebhookException: requests that are not POST, whose
+ * body is not valid JSON, or that lack the x-amz-sns-* headers; bodies that are
+ * not a well-formed SNS envelope (including raw message delivery); non-string
+ * signed fields; and messages whose signature fails validation or whose
+ * certificate cannot be fetched. The vendor error is attached as the previous
+ * exception and not echoed to the sender.
+ *
+ * The signature is the only authentication. The webhook `secret` is ignored.
+ * Validly signed messages from any AWS account are accepted: authorize the
+ * TopicArn in your consumers.
+ */
 class RequestParser extends AbstractRequestParser
 {
     private const string REJECTION_REASON = 'Invalid SNS message.';
@@ -32,6 +46,9 @@ class RequestParser extends AbstractRequestParser
         'Signature', 'SignatureVersion', 'SigningCertURL', 'SigningCertUrl',
     ];
 
+    /**
+     * @param MessageValidator $messageValidator should be built with CertificateClient as its certificate client
+     */
     public function __construct(
         private readonly MessageValidator $messageValidator,
         #[Autowire(service: PayloadConverter::class)]

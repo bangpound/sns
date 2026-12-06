@@ -6,6 +6,14 @@ use Bangpound\Sns\RemoteEvent\RemoteEvent;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 
+/**
+ * Cheap pre-filter on the x-amz-sns-* headers.
+ *
+ * Requires the message type (one of the three known types), message id and
+ * topic ARN headers, plus the subscription ARN header except on
+ * SubscriptionConfirmation. Headers are attacker-controlled, so this is not
+ * authentication; the signature check in RequestParser is.
+ */
 class SnsHeaderRequestMatcher implements RequestMatcherInterface
 {
     public function matches(Request $request): bool
