@@ -3,12 +3,11 @@
 namespace Bangpound\Sns\Tests\RemoteEvent;
 
 use Bangpound\Sns\Message;
+use Bangpound\Sns\RemoteEvent\Notification;
 use Bangpound\Sns\RemoteEvent\PayloadConverter;
 use Bangpound\Sns\RemoteEvent\RemoteEvent;
-use Bangpound\Sns\RemoteEvent\Notification;
 use Bangpound\Sns\RemoteEvent\SubscriptionConfirmation;
 use Bangpound\Sns\RemoteEvent\UnsubscribeConfirmation;
-use DateTimeInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +52,7 @@ class PayloadConverterTest extends TestCase
             'SigningCertURL' => 'https://sns.us-west-2.amazonaws.com/SimpleNotificationService-f3ecfb7224c7233fe7bb5f59f96de52f.pem',
         ]);
         $this->assertInstanceOf(SubscriptionConfirmation::class, $event);
-        $this->assertInstanceOf(DateTimeInterface::class, $event->getTimestamp());
+        $this->assertInstanceOf(\DateTimeInterface::class, $event->getTimestamp());
     }
 
     public function testConvertsNotification()
@@ -72,7 +71,7 @@ class PayloadConverterTest extends TestCase
             'UnsubscribeURL' => 'https://sns.us-west-2.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-west-2:123456789012:MyTopic:c9135db0-26c4-47ec-8998-413945fb5a96',
         ]);
         $this->assertInstanceOf(Notification::class, $event);
-        $this->assertInstanceOf(DateTimeInterface::class, $event->getTimestamp());
+        $this->assertInstanceOf(\DateTimeInterface::class, $event->getTimestamp());
     }
 
     public function testConvertsUnsubscribeConfirmation()
@@ -91,6 +90,6 @@ class PayloadConverterTest extends TestCase
             'SigningCertURL' => 'https://sns.us-west-2.amazonaws.com/SimpleNotificationService-f3ecfb7224c7233fe7bb5f59f96de52f.pem',
         ]);
         $this->assertInstanceOf(UnsubscribeConfirmation::class, $event);
-        $this->assertInstanceOf(DateTimeInterface::class, $event->getTimestamp());
+        $this->assertInstanceOf(\DateTimeInterface::class, $event->getTimestamp());
     }
 }

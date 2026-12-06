@@ -61,5 +61,4 @@ class SubscriptionConfirmationHttpGetConsumerTest extends TestCase
         $this->assertSame('http://sample.com/subscribe', $response->getRequestUrl(), 'Expected GET to SubscribeURL');
         $this->assertSame('GET', $response->getRequestMethod());
     }
-
 }

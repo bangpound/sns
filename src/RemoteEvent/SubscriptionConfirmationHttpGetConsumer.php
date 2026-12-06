@@ -2,7 +2,6 @@
 
 namespace Bangpound\Sns\RemoteEvent;
 
-use Override;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use Psr\Log\NullLogger;
@@ -15,12 +14,12 @@ class SubscriptionConfirmationHttpGetConsumer implements ConsumerInterface, Logg
     use LoggerAwareTrait;
 
     public function __construct(
-        private readonly HttpClientInterface $httpClient
+        private readonly HttpClientInterface $httpClient,
     ) {
         $this->logger = new NullLogger();
     }
 
-    #[Override]
+    #[\Override]
     public function consume(RemoteEvent $event): void
     {
         if (!$event instanceof SubscriptionConfirmation) {

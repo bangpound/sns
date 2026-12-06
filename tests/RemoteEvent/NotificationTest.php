@@ -9,8 +9,8 @@ use Bangpound\Sns\RemoteEvent\SignedMessage;
 use Bangpound\Sns\RemoteEvent\Unsubscribable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Notification::class)]
