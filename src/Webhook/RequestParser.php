@@ -2,11 +2,11 @@
 
 namespace Bangpound\Sns\Webhook;
 
+use Aws\Sns\Exception\InvalidSnsMessageException;
+use Aws\Sns\MessageValidator;
+use Bangpound\Sns\Message;
 use Bangpound\Sns\RemoteEvent\PayloadConverter;
 use Bangpound\Sns\RequestMatcher\SnsHeaderRequestMatcher;
-use Aws\Sns\Exception\InvalidSnsMessageException;
-use Bangpound\Sns\Message;
-use Aws\Sns\MessageValidator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\ChainRequestMatcher;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +23,7 @@ class RequestParser extends AbstractRequestParser
     public function __construct(
         private readonly MessageValidator $messageValidator,
         #[Autowire(service: PayloadConverter::class)]
-        private readonly PayloadConverterInterface $payloadConverter
+        private readonly PayloadConverterInterface $payloadConverter,
     ) {
     }
 

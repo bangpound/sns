@@ -3,12 +3,9 @@
 namespace Bangpound\Sns\RemoteEvent;
 
 use Bangpound\Sns\Message;
-use DateTimeImmutable;
-use DateTimeInterface;
-use JsonSerializable;
 use Symfony\Component\RemoteEvent\RemoteEvent as BaseRemoteEvent;
 
-abstract class RemoteEvent extends BaseRemoteEvent implements JsonSerializable
+abstract class RemoteEvent extends BaseRemoteEvent implements \JsonSerializable
 {
     use SignedMessage;
 
@@ -17,7 +14,7 @@ abstract class RemoteEvent extends BaseRemoteEvent implements JsonSerializable
     public const string UNSUBSCRIBE_CONFIRMATION = 'UnsubscribeConfirmation';
 
     public function __construct(
-        public readonly Message $message
+        public readonly Message $message,
     ) {
         parent::__construct($message['Type'], $message['MessageId'], $message->toArray());
     }
@@ -32,9 +29,9 @@ abstract class RemoteEvent extends BaseRemoteEvent implements JsonSerializable
         return $this->message['Message'];
     }
 
-    public function getTimestamp(): DateTimeInterface
+    public function getTimestamp(): \DateTimeInterface
     {
-        return new DateTimeImmutable($this->message['Timestamp']);
+        return new \DateTimeImmutable($this->message['Timestamp']);
     }
 
     public function jsonSerialize(): array

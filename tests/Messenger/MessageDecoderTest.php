@@ -9,7 +9,6 @@ use Bangpound\Sns\RemoteEvent\RemoteEvent;
 use ColinODell\PsrTestLogger\TestLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use stdClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
@@ -27,7 +26,7 @@ class MessageDecoderTest extends TestCase
         $this->serviceLocator = new ServiceLocator([
             'test' => function () {
                 return function () {
-                    return new stdClass();
+                    return new \stdClass();
                 };
             },
         ]);
@@ -49,7 +48,7 @@ class MessageDecoderTest extends TestCase
         $router = new MessageDecoder($this->map, $this->serviceLocator);
         $message = include __DIR__.'/../fixtures/sns/notification.php';
         $object = $router('arn:aws:sns:us-east-2:826186905853:donation_notifications', 'Arbitrary Notification', new Notification($message));
-        $this->assertInstanceOf(stdClass::class, $object);
+        $this->assertInstanceOf(\stdClass::class, $object);
     }
 
     public function testHandlesNullSubject()
@@ -57,7 +56,7 @@ class MessageDecoderTest extends TestCase
         $router = new MessageDecoder($this->map, $this->serviceLocator);
         $message = include __DIR__.'/../fixtures/sns/notification.php';
         $object = $router('arn:aws:sns:us-east-2:826186905853:donation_notifications', null, new Notification($message));
-        $this->assertInstanceOf(stdClass::class, $object);
+        $this->assertInstanceOf(\stdClass::class, $object);
     }
 
     public function testThrowsWhenNoMappingMatchesTopic()
@@ -102,6 +101,6 @@ class MessageDecoderTest extends TestCase
         ], $this->serviceLocator);
         $message = include __DIR__.'/../fixtures/sns/notification.php';
         $object = $router('arn:aws:sns:us-east-2:826186905853:donation/notifications', null, new Notification($message));
-        $this->assertInstanceOf(stdClass::class, $object);
+        $this->assertInstanceOf(\stdClass::class, $object);
     }
 }

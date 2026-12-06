@@ -1,7 +1,6 @@
 <?php
 
-
-return new \Bangpound\Sns\Message(json_decode(/* @lang json */ '{
+return new Bangpound\Sns\Message(json_decode(/* @lang json */ '{
   "Type": "Notification",
   "MessageId": "22b80b92-fdea-4c2c-8f9d-bdfb0c7bf324",
   "TopicArn": "arn:aws:sns:us-west-2:123456789012:MyTopic",

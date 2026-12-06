@@ -21,7 +21,7 @@ class MessageDecoder implements LoggerAwareInterface
         #[Autowire(param: 'sns_router')]
         private readonly array $map,
         #[AutowireLocator('app.sns.message_factory')]
-        private readonly ContainerInterface $locator
+        private readonly ContainerInterface $locator,
     ) {
         $this->logger = new NullLogger();
     }
@@ -35,11 +35,7 @@ class MessageDecoder implements LoggerAwareInterface
             ...$matches,
         ]);
         if (1 !== count($matches)) {
-            throw new \RuntimeException(sprintf(
-                'Expected exactly 1 routing match for topic ARN "%s", got %d.',
-                $topicArn,
-                count($matches)
-            ));
+            throw new \RuntimeException(sprintf('Expected exactly 1 routing match for topic ARN "%s", got %d.', $topicArn, count($matches)));
         }
         $match = array_pop($matches);
 
@@ -87,7 +83,7 @@ class MessageDecoder implements LoggerAwareInterface
     {
         $m = [];
         $matchCount = @preg_match(sprintf('#%s#', $mappingItem), $keyItem, $m);
-        if ($matchCount === false) {
+        if (false === $matchCount) {
             $this->logger->error('preg_match failed on pattern {pattern}', ['pattern' => $mappingItem]);
 
             return;

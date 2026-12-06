@@ -46,7 +46,7 @@ class RequestParserTest extends TestCase
   "SigningCertURL": "https://sns.us-west-2.amazonaws.com/SimpleNotificationService-f3ecfb7224c7233fe7bb5f59f96de52f.pem"
 }
 EOF;
-        $message = \Bangpound\Sns\Message::fromJsonString($payloadJson);
+        $message = Message::fromJsonString($payloadJson);
 
         $validator = $this->getMockBuilder(MessageValidator::class)->getMock();
         $validator->expects($this->once())->method('validate')->willReturn(true);
@@ -82,7 +82,7 @@ EOF;
   "UnsubscribeURL": "https://sns.us-west-2.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-west-2:123456789012:MyTopic:c9135db0-26c4-47ec-8998-413945fb5a96"
 }
 EOF;
-        $message = \Bangpound\Sns\Message::fromJsonString($payloadJson);
+        $message = Message::fromJsonString($payloadJson);
 
         $validator = $this->getMockBuilder(MessageValidator::class)->getMock();
         $validator->expects($this->once())->method('validate');
@@ -119,7 +119,7 @@ EOF;
   "SigningCertURL": "https://sns.us-west-2.amazonaws.com/SimpleNotificationService-f3ecfb7224c7233fe7bb5f59f96de52f.pem"
 }
 EOF;
-        $message = \Bangpound\Sns\Message::fromJsonString($payloadJson);
+        $message = Message::fromJsonString($payloadJson);
 
         $validator = $this->getMockBuilder(MessageValidator::class)->getMock();
         $validator->expects($this->once())->method('validate');

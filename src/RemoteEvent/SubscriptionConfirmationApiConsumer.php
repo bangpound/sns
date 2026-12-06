@@ -2,9 +2,7 @@
 
 namespace Bangpound\Sns\RemoteEvent;
 
-use Aws\Result;
 use Aws\Sns\SnsClient;
-use Override;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use Psr\Log\NullLogger;
@@ -16,12 +14,12 @@ class SubscriptionConfirmationApiConsumer implements ConsumerInterface, LoggerAw
     use LoggerAwareTrait;
 
     public function __construct(
-        private readonly SnsClient $snsClient
+        private readonly SnsClient $snsClient,
     ) {
         $this->logger = new NullLogger();
     }
 
-    #[Override]
+    #[\Override]
     public function consume(RemoteEvent $event): void
     {
         if (!$event instanceof SubscriptionConfirmation) {

@@ -10,7 +10,6 @@ use ColinODell\PsrTestLogger\TestLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * This class tests the UnsubscribeConfirmationConsumer class and its consume method.

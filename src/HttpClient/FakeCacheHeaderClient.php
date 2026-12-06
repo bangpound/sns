@@ -16,6 +16,6 @@ final class FakeCacheHeaderClient implements HttpClientInterface
         // Break Async: we don't care here, but we need all headers to be able to update them
         $response->getStatusCode();
 
-        return new FakeCacheHeaderResponse($response) ;
+        return new FakeCacheHeaderResponse($response);
     }
 }

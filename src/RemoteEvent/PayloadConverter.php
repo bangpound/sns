@@ -2,8 +2,8 @@
 
 namespace Bangpound\Sns\RemoteEvent;
 
-use Bangpound\Sns\RemoteEvent\RemoteEvent as SnsRemoteEvent;
 use Bangpound\Sns\Message;
+use Bangpound\Sns\RemoteEvent\RemoteEvent as SnsRemoteEvent;
 use Symfony\Component\RemoteEvent\PayloadConverterInterface;
 use Symfony\Component\RemoteEvent\RemoteEvent;
 

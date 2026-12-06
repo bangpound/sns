@@ -3,10 +3,8 @@
 namespace Bangpound\Sns\Tests;
 
 use Bangpound\Sns\Message;
-use JsonException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 
 #[CoversClass(Message::class)]
@@ -24,7 +22,7 @@ class MessageTest extends TestCase
 
     public function testFromJsonStringWithNonArray(): void
     {
-        $this->expectException(RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Invalid POST data.');
         $json = 'true';
         Message::fromJsonString($json);
@@ -32,7 +30,7 @@ class MessageTest extends TestCase
 
     public function testFromJsonStringWithInvalidJson(): void
     {
-        $this->expectException(JsonException::class);
+        $this->expectException(\JsonException::class);
         $this->expectExceptionMessage('Syntax error');
 
         $json = 'invalidJson';
@@ -54,7 +52,7 @@ class MessageTest extends TestCase
     {
         $symfonyRequest = new Request(content: '{invalidJson}');
 
-        $this->expectException(JsonException::class);
+        $this->expectException(\JsonException::class);
         $this->expectExceptionMessage('Syntax error');
 
         Message::fromSymfonyRequest($symfonyRequest);
