@@ -26,18 +26,19 @@ class SubscriptionConfirmationApiConsumer implements ConsumerInterface, LoggerAw
             throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', SubscriptionConfirmation::class, $event::class));
         }
 
-        $this->logger?->debug($event->getMessage(), ['sns' => $event->getPayload()]);
+        $context = ['MessageId' => $event->getId(), 'TopicArn' => $event->getTopicArn()];
+        $this->logger?->debug('Received SNS subscription confirmation', $context);
         // There are two ways to confirm the subscription, and the method determines how unsubscribes
         // can work. See https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.prepare.html
         try {
-            $result = $this->snsClient->confirmSubscription([
+            $this->snsClient->confirmSubscription([
                 'AuthenticateOnUnsubscribe' => 'true',
                 'Token' => $event->getToken(),
                 'TopicArn' => $event->getTopicArn(),
             ]);
-            $this->logger?->notice('Confirmed subscription {SubscriptionArn}', $result->toArray());
+            $this->logger?->notice('Confirmed SNS subscription', $context);
         } catch (\Throwable $e) {
-            $this->logger?->error($e->getMessage(), ['exception' => $e]);
+            $this->logger?->error('Failed to confirm SNS subscription', $context + ['exception' => $e]);
             throw $e;
         }
     }
