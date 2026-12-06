@@ -113,4 +113,4 @@ Changes are made test-first and go through pull requests. See [AGENTS.md](AGENTS
 
 ## License
 
-MIT, as declared in `composer.json`.
+MIT. See [LICENSE](LICENSE).
