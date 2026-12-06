@@ -85,7 +85,7 @@ parameters:
     sns_router:
         -   factory: App\Sns\DonationMessageFactory
             topic_arn:
-                - 'arn:aws:sns:(?<region>[\w-]+):\d{12}:donation_notifications'
+                - 'arn:aws:sns:(?<region>[\w-]+):123456789012:donation_notifications'
             subject:
                 - '(?<subject>.+) Notification'
 ```
@@ -94,7 +94,9 @@ parameters:
 $message = $decoder($notification->getTopicArn(), $notification->getSubject(), $notification);
 ```
 
-The factory is called with the `Notification`, then one array of named captures for each matching `topic_arn` pattern, then one for each matching `subject` pattern. Exactly one route must match. Otherwise the decoder throws a `RuntimeException`.
+Patterns are regular expression bodies without delimiters, and each must match the whole topic ARN or subject (they are anchored, as if wrapped in `^(?:...)$`). Pin the account ID, as in the example, so a topic with the same name in another AWS account cannot match. A route applies when the topic ARN matches one of its `topic_arn` patterns and, if the route has `subject` patterns, the subject is not null and matches one of them. `subject` is optional; a route without it applies to any subject, including none. Exactly one route must apply. Otherwise the decoder throws a `RuntimeException`. Invalid routes or patterns throw an `InvalidArgumentException` when the decoder is constructed.
+
+The factory is called with the `Notification`, then one array of named captures for each matching `topic_arn` pattern, then one for each matching `subject` pattern.
 
 ## Development
 
