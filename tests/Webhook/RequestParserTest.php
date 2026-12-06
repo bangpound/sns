@@ -29,7 +29,7 @@ use Symfony\Component\Webhook\Exception\RejectWebhookException;
 #[Small]
 class RequestParserTest extends TestCase
 {
-    public function testParsesSubscriptionConfirmation()
+    public function testParsesSubscriptionConfirmation(): void
     {
         $payloadJson = /* @lang json */
             <<<'EOF'
@@ -65,7 +65,7 @@ EOF;
         $this->assertInstanceOf(SubscriptionConfirmation::class, $event);
     }
 
-    public function testParsesNotification()
+    public function testParsesNotification(): void
     {
         $payloadJson = /* @lang json */
             <<<'EOF'
@@ -102,7 +102,7 @@ EOF;
         $this->assertInstanceOf(Notification::class, $event);
     }
 
-    public function testParsesUnsubscribeConfirmation()
+    public function testParsesUnsubscribeConfirmation(): void
     {
         $payloadJson = /* @lang json */
             <<<'EOF'
@@ -139,7 +139,7 @@ EOF;
         $this->assertInstanceOf(UnsubscribeConfirmation::class, $event);
     }
 
-    public function testRejectsNonPostRequest()
+    public function testRejectsNonPostRequest(): void
     {
         $validator = $this->getMockBuilder(MessageValidator::class)->getMock();
         $validator->expects($this->never())->method('validate');
@@ -158,7 +158,7 @@ EOF;
         $parser->parse($request, '');
     }
 
-    public function testRejectsNonJsonRequest()
+    public function testRejectsNonJsonRequest(): void
     {
         $validator = $this->getMockBuilder(MessageValidator::class)->getMock();
         $validator->expects($this->never())->method('validate');
@@ -178,7 +178,7 @@ EOF;
         $parser->parse($request, '');
     }
 
-    public function testRejectsMessagesWithIncorrectSignature()
+    public function testRejectsMessagesWithIncorrectSignature(): void
     {
         $payloadJson = /* @lang json */
             <<<'EOF'

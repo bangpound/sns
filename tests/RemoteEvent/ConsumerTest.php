@@ -22,7 +22,7 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
 #[UsesClass(UnsubscribeConfirmation::class)]
 class ConsumerTest extends TestCase
 {
-    public function testConsumesSubscriptionConfirmation()
+    public function testConsumesSubscriptionConfirmation(): void
     {
         $innerConsumer = $this->createMock(ConsumerInterface::class);
         $consumer = new Consumer(new ServiceLocator([
@@ -36,7 +36,7 @@ class ConsumerTest extends TestCase
         $consumer->consume($event);
     }
 
-    public function testConsumesNotification()
+    public function testConsumesNotification(): void
     {
         $innerConsumer = $this->createMock(ConsumerInterface::class);
         $consumer = new Consumer(new ServiceLocator([
@@ -50,7 +50,7 @@ class ConsumerTest extends TestCase
         $consumer->consume($event);
     }
 
-    public function testConsumesUnsubscribeConfirmation()
+    public function testConsumesUnsubscribeConfirmation(): void
     {
         $innerConsumer = $this->createMock(ConsumerInterface::class);
         $consumer = new Consumer(new ServiceLocator([
@@ -64,7 +64,7 @@ class ConsumerTest extends TestCase
         $consumer->consume($event);
     }
 
-    public function testSkipsEventWithNoRegisteredHandler()
+    public function testSkipsEventWithNoRegisteredHandler(): void
     {
         $consumer = new Consumer(new ServiceLocator([]));
         $message = include __DIR__.'/../fixtures/sns/notification.php';
@@ -75,7 +75,7 @@ class ConsumerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testRejectsNonSnsRemoteEvent()
+    public function testRejectsNonSnsRemoteEvent(): void
     {
         $consumer = new Consumer(new ServiceLocator([]));
         $event = new RemoteEvent('some-name', 'some-id', []);
