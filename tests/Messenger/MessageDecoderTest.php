@@ -18,6 +18,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 #[UsesClass(RemoteEvent::class)]
 class MessageDecoderTest extends TestCase
 {
+    /** @var ServiceLocator<callable> */
     private ServiceLocator $serviceLocator;
     /** @var list<array{factory: string, topic_arn: list<string>, subject: list<string>}> */
     private array $map;

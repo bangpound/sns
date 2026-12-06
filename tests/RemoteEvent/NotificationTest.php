@@ -20,6 +20,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversTrait(Unsubscribable::class)]
 class NotificationTest extends TestCase
 {
+    /**
+     * @param array<string, ?string> $overrides
+     */
     private function makeMessage(array $overrides = []): Message
     {
         return new Message(array_merge([
@@ -46,7 +49,6 @@ class NotificationTest extends TestCase
     {
         $event = new Notification($this->makeMessage());
         $data = $event->jsonSerialize();
-        $this->assertIsArray($data);
         $this->assertSame('Notification', $data['Type']);
         $this->assertSame('Hello world!', $data['Message']);
     }

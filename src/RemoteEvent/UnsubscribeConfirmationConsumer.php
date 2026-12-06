@@ -24,6 +24,6 @@ class UnsubscribeConfirmationConsumer implements ConsumerInterface, LoggerAwareI
             throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', UnsubscribeConfirmation::class, $event::class));
         }
 
-        $this->logger->notice($event->getMessage(), ['sns' => $event->getPayload()]);
+        $this->logger?->notice($event->getMessage(), ['sns' => $event->getPayload()]);
     }
 }

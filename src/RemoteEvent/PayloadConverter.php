@@ -9,6 +9,9 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
 
 class PayloadConverter implements PayloadConverterInterface
 {
+    /**
+     * @param array<string, mixed> $payload
+     */
     public function convert(array $payload): RemoteEvent
     {
         // Check the type before building the Message: newer versions of the AWS

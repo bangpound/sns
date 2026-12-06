@@ -29,7 +29,7 @@ class MessageDecoder implements LoggerAwareInterface
     public function __invoke(string $topicArn, ?string $subject, Notification $notification): object
     {
         $matches = $this->matches($topicArn, $subject);
-        $this->logger->info('SNS message on topic {topic_arn} with subject {subject} will use {factory}', [
+        $this->logger?->info('SNS message on topic {topic_arn} with subject {subject} will use {factory}', [
             'topic_arn' => $topicArn,
             'subject' => $subject,
             ...$matches,
@@ -42,6 +42,9 @@ class MessageDecoder implements LoggerAwareInterface
         return $this->locator->get($match['factory'])($notification, ...$match['topic_arn'], ...($match['subject'] ?? []));
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function matches(string $topicArn, ?string $subject): array
     {
         $matches = [];
@@ -55,6 +58,11 @@ class MessageDecoder implements LoggerAwareInterface
         return $matches;
     }
 
+    /**
+     * @param array{factory: string, topic_arn: list<string>, subject: list<string>} $mapping
+     *
+     * @return array<string, mixed>
+     */
     private function buildMatchFromMapping(array $mapping, string $topicArn, ?string $subject): array
     {
         $match = [
@@ -79,12 +87,15 @@ class MessageDecoder implements LoggerAwareInterface
         return $match;
     }
 
+    /**
+     * @param array<string, mixed> $match
+     */
     private function applyPatternAndBuildMatch(array &$match, string $mappingItem, string $keyItem, string $mappingFactory, string $keyName): void
     {
         $m = [];
         $matchCount = @preg_match(sprintf('#%s#', $mappingItem), $keyItem, $m);
         if (false === $matchCount) {
-            $this->logger->error('preg_match failed on pattern {pattern}', ['pattern' => $mappingItem]);
+            $this->logger?->error('preg_match failed on pattern {pattern}', ['pattern' => $mappingItem]);
 
             return;
         }

@@ -18,7 +18,6 @@ class CertificateClientTest extends TestCase
             new MockHttpClient(new MockResponse($pemContent))
         );
         $cert = $client('https://sns.us-east-2.amazonaws.com/SimpleNotificationService-01d088a6f77103d0fe307c0069e40ed6.pem');
-        $this->assertIsString($cert);
         $this->assertSame($pemContent, $cert);
     }
 }

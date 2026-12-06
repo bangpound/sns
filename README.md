@@ -101,7 +101,7 @@ The factory is called with the `Notification`, then one array of named captures 
 ```bash
 composer install
 vendor/bin/phpunit                 # Tests
-vendor/bin/phpstan analyse         # Static analysis (level 8, with baseline)
+vendor/bin/phpstan analyse         # Static analysis (level 8)
 vendor/bin/php-cs-fixer check      # Code style (@Symfony); `fix` to apply
 ```
 
