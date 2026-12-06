@@ -45,7 +45,7 @@ A library integrating AWS SNS webhooks with Symfony's Webhook and RemoteEvent co
 Key design points:
 
 - `Message` extends the AWS SDK `BaseMessage`, overriding `fromJsonString()` and adding `fromSymfonyRequest()`.
-- `CertificateClient` wraps a Symfony HTTP client. `HttpClient/FakeCacheHeaderClient` / `FakeCacheHeaderResponse` inject cache headers on certificate responses, because AWS SNS certificate responses don't reliably send them.
+- `CertificateClient` wraps a Symfony HTTP client (no redirects, timeouts) and optionally a `Symfony\Contracts\Cache\CacheInterface` (TTL configurable). It caches only 200 responses containing a PEM certificate and returns `false` on any failure, which is what `Aws\Sns\MessageValidator` expects from its cert client.
 - Traits `SignedMessage`, `Subscribable`, `Unsubscribable` compose shared fields onto the three event types.
 - `SubscriptionConfirmation` has two consumer implementations: `SubscriptionConfirmationApiConsumer` (confirms via the SNS API) and `SubscriptionConfirmationHttpGetConsumer` (HTTP GET on the subscribe URL). `UnsubscribeConfirmationConsumer` handles unsubscribes.
 
