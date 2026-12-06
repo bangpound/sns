@@ -13,9 +13,11 @@ use Symfony\Component\RemoteEvent\Consumer\ConsumerInterface;
 use Symfony\Component\RemoteEvent\RemoteEvent;
 
 /**
- * Class Consumer.
+ * The `sns` remote event consumer: dispatches each event to the handler
+ * tagged `app.sns.handler` whose `type` attribute equals the event name
+ * (Notification, SubscriptionConfirmation or UnsubscribeConfirmation).
  *
- * This class calls one of three other object instances to handle a SNS notification.
+ * An event type with no registered handler is silently ignored.
  */
 #[AsRemoteEventConsumer(name: 'sns')]
 class Consumer implements ConsumerInterface, LoggerAwareInterface
@@ -32,6 +34,9 @@ class Consumer implements ConsumerInterface, LoggerAwareInterface
         $this->logger = new NullLogger();
     }
 
+    /**
+     * @throws \InvalidArgumentException if the event is not a Bangpound\Sns RemoteEvent
+     */
     #[\Override]
     public function consume(RemoteEvent $event): void
     {

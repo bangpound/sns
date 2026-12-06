@@ -36,22 +36,24 @@ Because coverage metadata is enforced, a new class starts with its test class ca
 
 A library integrating AWS SNS webhooks with Symfony's Webhook and RemoteEvent components (namespace `Bangpound\Sns\`, PSR-4 from `src/`). Request flow:
 
-1. **`RequestMatcher/SnsHeaderRequestMatcher`** — rejects requests missing the required `x-amz-sns-*` headers.
-2. **`Webhook/RequestParser`** — parses the body into a `Message`, validates the AWS signature (certificates fetched via `CertificateClient`), then delegates to `PayloadConverter`.
-3. **`RemoteEvent/PayloadConverter`** — maps the SNS `Type` field to one of three `RemoteEvent` subclasses: `Notification`, `SubscriptionConfirmation`, `UnsubscribeConfirmation`.
-4. **`RemoteEvent/Consumer`** — routes events to handlers through a PSR-11 service locator keyed by event name.
-5. **`Messenger/MessageDecoder`** (optional) — routes `Notification` events to Symfony Messenger message factories, matched by topic ARN and subject regex.
+1. **`RequestMatcher/SnsHeaderRequestMatcher`** — header pre-filter (`x-amz-sns-*`); not authentication. `RequestParser` also requires `POST` and a JSON body.
+2. **`Webhook/RequestParser`** — parses the raw body once into a `Message`, rejects non-string signed fields, validates the AWS signature (certificates fetched via `CertificateClient`), then converts exactly the verified data with `PayloadConverter`. Any failure is a `RejectWebhookException` (406). The webhook `secret` is unused.
+3. **`RemoteEvent/PayloadConverter`** — maps the SNS `Type` field to one of three `RemoteEvent` subclasses: `Notification`, `SubscriptionConfirmation`, `UnsubscribeConfirmation`. Throws `UnexpectedValueException` for unknown types.
+4. **`RemoteEvent/Consumer`** — the `sns` remote event consumer (`#[AsRemoteEventConsumer]`); routes events to handlers through a PSR-11 locator of services tagged `app.sns.handler`, indexed by the tag's `type` attribute. Types without a handler are ignored.
+5. **`Messenger/MessageDecoder`** (optional) — routes `Notification` events to message factories (services tagged `app.sns.message_factory`) using the `sns_router` parameter: full-match regexes on topic ARN and optional subject; exactly one route must apply.
 
 Key design points:
 
 - `Message` extends the AWS SDK `BaseMessage`, overriding `fromJsonString()` and adding `fromSymfonyRequest()`.
+- `Aws\Sns\MessageValidator` must be wired with `CertificateClient` as its cert client; autowired bare it silently uses `file_get_contents`. The README has the full wiring example and Security section; keep them in sync with constructors and attributes.
 - `CertificateClient` wraps a Symfony HTTP client (no redirects, timeouts) and optionally a `Symfony\Contracts\Cache\CacheInterface` (TTL configurable). It caches only 200 responses containing a PEM certificate and returns `false` on any failure, which is what `Aws\Sns\MessageValidator` expects from its cert client.
+- Events expose signed and unsigned fields side by side; docblocks mark which is which (`UnsubscribeURL` and `MessageAttributes` are unsigned).
 - Traits `SignedMessage`, `Subscribable`, `Unsubscribable` compose shared fields onto the three event types.
 - `SubscriptionConfirmation` has two consumer implementations: `SubscriptionConfirmationApiConsumer` (confirms via the SNS API) and `SubscriptionConfirmationHttpGetConsumer` (HTTP GET on the subscribe URL). `UnsubscribeConfirmationConsumer` handles unsubscribes.
 
 ### Test fixtures
 
-`tests/fixtures/sns/` holds PHP files returning arrays of sample SNS payloads for all three message types. Tests use these fixtures directly rather than mocking the AWS validator.
+`tests/fixtures/sns/` holds PHP files returning arrays of sample SNS payloads for all three message types. `tests/Webhook/RequestParserTest.php` mocks `MessageValidator` (it covers parsing and rejection paths), while `tests/Webhook/RequestParserSignatureTest.php` exercises the real validator with a freshly generated keypair, so signed bodies are verified end to end. Prefer the real validator when behavior depends on the signature.
 
 ## Issue tracking
 
