@@ -20,6 +20,10 @@ class UnsubscribeConfirmationConsumer implements ConsumerInterface, LoggerAwareI
     #[\Override]
     public function consume(RemoteEvent $event): void
     {
+        if (!$event instanceof UnsubscribeConfirmation) {
+            throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', UnsubscribeConfirmation::class, $event::class));
+        }
+
         $this->logger->notice($event->getMessage(), ['sns' => $event->getPayload()]);
     }
 }

@@ -31,6 +31,14 @@ class UnsubscribeConfirmationConsumerTest extends TestCase
         $this->consumer->setLogger($this->logger);
     }
 
+    public function testRejectsEventOfWrongType(): void
+    {
+        $event = new \Symfony\Component\RemoteEvent\RemoteEvent('some-name', 'some-id', []);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->consumer->consume($event);
+    }
+
     /**
      * Test that the consume method correctly logs the RemoteEvent message
      * and payload.
