@@ -31,8 +31,7 @@ The library has no bundle. Your application registers the services. Each class d
 | What | Name the library expects |
 |---|---|
 | Webhook route | Point a `framework.webhook.routing` entry at `Bangpound\Sns\Webhook\RequestParser`. The `Consumer` is registered under the name `sns`. |
-| Signature validator | An `Aws\Sns\MessageValidator` service, built with `Bangpound\Sns\CertificateClient` as its certificate client |
-| Certificate HTTP client | A service named `certificate_client.http_client.caching` (see below) |
+| Signature validator | An `Aws\Sns\MessageValidator` service, built with `Bangpound\Sns\CertificateClient` as its certificate client (see below) |
 | Event handlers | Services tagged `app.sns.handler`, each with a `type` attribute: `Notification`, `SubscriptionConfirmation` or `UnsubscribeConfirmation` |
 
 An example `config/packages/webhook.yaml`:
@@ -71,9 +70,26 @@ services:
 
 The events give typed access to the message: `getTopicArn()`, `getMessage()` and `getTimestamp()` on all three; `getSubject()` on `Notification`; `getSubscribeUrl()` and `getToken()` on the confirmation events. The underlying `Bangpound\Sns\Message` is available as `$event->message`.
 
-### Certificate caching
+### Certificate client and caching
 
-`CertificateClient` fetches the SNS signing certificate with `verify_peer` and `verify_host` turned on. AWS certificate responses don't reliably carry cache headers. `HttpClient\FakeCacheHeaderClient` is an HTTP client decorator that sets `Cache-Control: public, max-age=2592000` (30 days) on every response. To make certificates cacheable, put it under a caching HTTP client and register the result as `certificate_client.http_client.caching`.
+`CertificateClient` downloads the SNS signing certificate with `verify_peer` and `verify_host` on, no redirects (`max_redirects: 0`), a 5 second timeout and a 10 second `max_duration`. On any HTTP error, transport error or non-certificate body it returns `false`, which `Aws\Sns\MessageValidator` turns into an `InvalidSnsMessageException`.
+
+It takes an optional `Symfony\Contracts\Cache\CacheInterface` and a TTL in seconds (default 86400). Only `200` responses whose body contains `-----BEGIN CERTIFICATE-----` are cached; failures never are. Without a cache, every validation fetches the certificate. This needs `symfony/cache-contracts` (and an implementation such as `symfony/cache`).
+
+```yaml
+services:
+    Bangpound\Sns\CertificateClient:
+        arguments:
+            $httpClient: '@http_client'
+            $cache: '@cache.app'   # or a dedicated pool
+            $ttl: 86400
+
+    Aws\Sns\MessageValidator:
+        arguments:
+            $certClient: '@Bangpound\Sns\CertificateClient'
+```
+
+> **Upgrading:** `HttpClient\FakeCacheHeaderClient` and `FakeCacheHeaderResponse` were removed (breaking change), as was the `certificate_client.http_client.caching` service they were meant to feed. Pass a cache to `CertificateClient` instead.
 
 ## Routing notifications to messages (optional)
 
