@@ -13,6 +13,8 @@ class SubscriptionConfirmationHttpGetConsumer implements ConsumerInterface, Logg
 {
     use LoggerAwareTrait;
 
+    private const SNS_HOST_PATTERN = '/^sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?$/i';
+
     public function __construct(
         private readonly HttpClientInterface $httpClient,
     ) {
@@ -26,9 +28,33 @@ class SubscriptionConfirmationHttpGetConsumer implements ConsumerInterface, Logg
             throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', SubscriptionConfirmation::class, $event::class));
         }
 
-        $this->logger?->debug($event->getMessage(), ['sns' => $event->getPayload()]);
+        $context = ['MessageId' => $event->getId(), 'TopicArn' => $event->getTopicArn()];
+        $this->logger?->debug('Received SNS subscription confirmation', $context);
+
+        $url = $event->getSubscribeUrl();
+        if (!self::isTrustedSubscribeUrl($url)) {
+            // Not thrown: the message is validly signed, so a retry cannot succeed; skip the fetch instead.
+            $this->logger?->warning('Refusing to fetch SNS SubscribeURL that is not an https SNS endpoint', $context);
+
+            return;
+        }
+
         // Confirm the subscription by sending a GET request to the SubscribeURL
-        $response = $this->httpClient->request('GET', $event->getSubscribeUrl());
-        $this->logger?->info($response->getContent());
+        $response = $this->httpClient->request('GET', $url, ['max_redirects' => 0]);
+        $this->logger?->info('Fetched SNS SubscribeURL', $context + ['status' => $response->getStatusCode()]);
+    }
+
+    private static function isTrustedSubscribeUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        if (false === $parts) {
+            return false;
+        }
+
+        return 'https' === ($parts['scheme'] ?? null)
+            && !isset($parts['user'])
+            && !isset($parts['pass'])
+            && !isset($parts['port'])
+            && 1 === preg_match(self::SNS_HOST_PATTERN, $parts['host'] ?? '');
     }
 }
