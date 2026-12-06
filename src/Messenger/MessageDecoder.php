@@ -10,99 +10,160 @@ use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 
+/**
+ * Routes a Notification to a message factory.
+ *
+ * A route applies when the topic ARN fully matches at least one of its
+ * `topic_arn` patterns and, if the route has `subject` patterns, the subject
+ * is non-null and fully matches at least one of them. Patterns are regular
+ * expression bodies without delimiters; each is anchored to the whole string.
+ *
+ * Exactly one route must apply. The selected factory (a callable fetched from
+ * the locator) is called as
+ * `$factory(Notification $notification, array ...$captures)`: the notification,
+ * then one array of named captures for every matching `topic_arn` pattern,
+ * then one for every matching `subject` pattern. Numeric captures are dropped.
+ */
 class MessageDecoder implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
 
     /**
-     * @param list<array{factory: string, topic_arn: list<string>, subject: list<string>}> $map Routes: a factory service id plus regex patterns for the topic ARN and (optionally empty) subject
+     * Control character: cannot occur in a delimiter-free pattern by accident,
+     * so patterns containing `/`, `#`, `{` and so on need no escaping.
+     */
+    private const DELIMITER = "\x01";
+
+    /** @var list<array{factory: string, topic_arn: list<string>, subject: list<string>}> */
+    private readonly array $routes;
+
+    /**
+     * @param list<array{factory: string, topic_arn: list<string>, subject?: list<string>}> $map Routes: a factory service id plus regex patterns for the topic ARN and (optionally) the subject
+     *
+     * @throws \InvalidArgumentException if a route is malformed or a pattern is not a valid regex
      */
     public function __construct(
         #[Autowire(param: 'sns_router')]
-        private readonly array $map,
+        array $map,
         #[AutowireLocator('app.sns.message_factory')]
         private readonly ContainerInterface $locator,
     ) {
         $this->logger = new NullLogger();
+
+        $routes = [];
+        foreach ($map as $index => $route) {
+            $routes[] = $this->normalizeRoute($index, $route);
+        }
+        $this->routes = $routes;
     }
 
     public function __invoke(string $topicArn, ?string $subject, Notification $notification): object
     {
-        $matches = $this->matches($topicArn, $subject);
-        $this->logger?->info('SNS message on topic {topic_arn} with subject {subject} will use {factory}', [
-            'topic_arn' => $topicArn,
-            'subject' => $subject,
-            ...$matches,
-        ]);
-        if (1 !== count($matches)) {
-            throw new \RuntimeException(sprintf('Expected exactly 1 routing match for topic ARN "%s", got %d.', $topicArn, count($matches)));
-        }
-        $match = array_pop($matches);
-
-        return $this->locator->get($match['factory'])($notification, ...$match['topic_arn'], ...($match['subject'] ?? []));
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function matches(string $topicArn, ?string $subject): array
-    {
         $matches = [];
-        foreach ($this->map as $mapping) {
-            $match = $this->buildMatchFromMapping($mapping, $topicArn, $subject);
-            if (!empty($match['factory'])) {
+        foreach ($this->routes as $route) {
+            $match = $this->match($route, $topicArn, $subject);
+            if (null !== $match) {
                 $matches[] = $match;
             }
         }
 
-        return $matches;
+        if (1 !== count($matches)) {
+            throw new \RuntimeException(sprintf('Expected exactly 1 routing match for topic ARN "%s", got %d.', $topicArn, count($matches)));
+        }
+        [$factory, $captures] = $matches[0];
+
+        $this->logger?->info('SNS message on topic {topic_arn} with subject {subject} will use {factory}', [
+            'topic_arn' => $topicArn,
+            'subject' => $subject,
+            'factory' => $factory,
+        ]);
+
+        return $this->locator->get($factory)($notification, ...$captures);
     }
 
     /**
-     * @param array{factory: string, topic_arn: list<string>, subject: list<string>} $mapping
+     * @param array{factory: string, topic_arn: list<string>, subject: list<string>} $route
      *
-     * @return array<string, mixed>
+     * @return array{string, list<array<string, string>>}|null factory id and captures, or null if the route does not apply
      */
-    private function buildMatchFromMapping(array $mapping, string $topicArn, ?string $subject): array
+    private function match(array $route, string $topicArn, ?string $subject): ?array
     {
-        $match = [
-            'arguments' => [],
-        ];
-        foreach ($mapping['topic_arn'] as $mappingTopicArn) {
-            $this->applyPatternAndBuildMatch($match, $mappingTopicArn, $topicArn, $mapping['factory'], 'topic_arn');
-        }
-        if (1 === count($mapping['topic_arn']) && isset($match['topic_arn'])) {
-            $match['arguments'] = $match['topic_arn'][0];
+        $captures = $this->capture($route['topic_arn'], $topicArn);
+        if ([] === $captures) {
+            return null;
         }
 
-        if ($subject && isset($match['factory'])) {
-            foreach ($mapping['subject'] as $mappingSubject) {
-                $this->applyPatternAndBuildMatch($match, $mappingSubject, $subject, $mapping['factory'], 'subject');
+        if ([] !== $route['subject']) {
+            if (null === $subject) {
+                return null;
             }
-            if (1 === count($mapping['subject']) && isset($match['subject'])) {
-                $match['arguments'] = array_merge($match['arguments'], $match['subject'][0]);
+            $subjectCaptures = $this->capture($route['subject'], $subject);
+            if ([] === $subjectCaptures) {
+                return null;
             }
+            $captures = [...$captures, ...$subjectCaptures];
         }
 
-        return $match;
+        return [$route['factory'], $captures];
     }
 
     /**
-     * @param array<string, mixed> $match
+     * @param list<string> $patterns compiled patterns
+     *
+     * @return list<array<string, string>> named captures of every pattern that matches; empty if none does
      */
-    private function applyPatternAndBuildMatch(array &$match, string $mappingItem, string $keyItem, string $mappingFactory, string $keyName): void
+    private function capture(array $patterns, string $value): array
     {
-        $m = [];
-        $matchCount = @preg_match(sprintf('#%s#', $mappingItem), $keyItem, $m);
-        if (false === $matchCount) {
-            $this->logger?->error('preg_match failed on pattern {pattern}', ['pattern' => $mappingItem]);
+        $captures = [];
+        foreach ($patterns as $pattern) {
+            if (1 === preg_match($pattern, $value, $m)) {
+                $captures[] = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
+            }
+        }
 
-            return;
+        return $captures;
+    }
+
+    /**
+     * @return array{factory: string, topic_arn: list<string>, subject: list<string>}
+     */
+    private function normalizeRoute(int|string $index, mixed $route): array
+    {
+        if (!is_array($route) || !isset($route['factory']) || !is_string($route['factory']) || '' === $route['factory']) {
+            throw new \InvalidArgumentException(sprintf('SNS route #%s must have a non-empty string "factory".', $index));
         }
-        if ($matchCount > 0) {
-            $match['factory'] = $mappingFactory;
-            $m = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
-            $match[$keyName][] = $m;
+        $topicArn = $this->compilePatterns($index, 'topic_arn', $route['topic_arn'] ?? null);
+        if ([] === $topicArn) {
+            throw new \InvalidArgumentException(sprintf('SNS route #%s must have at least one "topic_arn" pattern.', $index));
         }
+
+        return [
+            'factory' => $route['factory'],
+            'topic_arn' => $topicArn,
+            'subject' => $this->compilePatterns($index, 'subject', $route['subject'] ?? []),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function compilePatterns(int|string $index, string $key, mixed $patterns): array
+    {
+        if (!is_array($patterns)) {
+            throw new \InvalidArgumentException(sprintf('SNS route #%s "%s" must be a list of patterns.', $index, $key));
+        }
+        $compiled = [];
+        foreach ($patterns as $pattern) {
+            if (!is_string($pattern)) {
+                throw new \InvalidArgumentException(sprintf('SNS route #%s "%s" patterns must be strings.', $index, $key));
+            }
+            $regex = self::DELIMITER.'^(?:'.$pattern.')$'.self::DELIMITER.'D';
+            if (false === @preg_match($regex, '')) {
+                throw new \InvalidArgumentException(sprintf('SNS route #%s has an invalid "%s" pattern "%s": %s', $index, $key, $pattern, preg_last_error_msg()));
+            }
+            $compiled[] = $regex;
+        }
+
+        return $compiled;
     }
 }
