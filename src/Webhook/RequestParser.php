@@ -20,6 +20,18 @@ use Symfony\Component\Webhook\Exception\RejectWebhookException;
 
 class RequestParser extends AbstractRequestParser
 {
+    private const string REJECTION_REASON = 'Invalid SNS message.';
+
+    /**
+     * Fields that are part of the signed string or drive signature checking.
+     * Each must be a string when present.
+     */
+    private const array STRING_FIELDS = [
+        'Type', 'Message', 'MessageId', 'Subject', 'Timestamp', 'TopicArn', 'Token',
+        'SubscribeURL', 'SubscribeUrl', 'UnsubscribeURL', 'UnsubscribeUrl',
+        'Signature', 'SignatureVersion', 'SigningCertURL', 'SigningCertUrl',
+    ];
+
     public function __construct(
         private readonly MessageValidator $messageValidator,
         #[Autowire(service: PayloadConverter::class)]
@@ -36,20 +48,48 @@ class RequestParser extends AbstractRequestParser
         ]);
     }
 
+    /**
+     * Parses the raw request body once, verifies its signature, and converts
+     * exactly the verified data. The payload is never read from another
+     * source (such as the form bag behind Request::getPayload()), so nothing
+     * unsigned can reach the converter.
+     */
     protected function doParse(Request $request, #[\SensitiveParameter] string $secret): ?RemoteEvent
     {
-        return $this->payloadConverter->convert($request->getPayload()->all());
+        $message = $this->createVerifiedMessage($request);
+
+        return $this->payloadConverter->convert($message->toArray());
     }
 
-    protected function validate(Request $request): void
+    /**
+     * @throws RejectWebhookException if the body is not a well-formed SNS message with a valid signature
+     */
+    private function createVerifiedMessage(Request $request): Message
     {
-        parent::validate($request);
-
-        $message = Message::fromSymfonyRequest($request);
         try {
+            $message = Message::fromSymfonyRequest($request);
+            $this->assertStringFields($message);
             $this->messageValidator->validate($message);
-        } catch (InvalidSnsMessageException $e) {
-            throw new RejectWebhookException(406, $e->getMessage(), $e);
+        } catch (InvalidSnsMessageException|\InvalidArgumentException|\RuntimeException|\TypeError $e) {
+            // \RuntimeException covers \JsonException, non-object JSON, and
+            // certificate fetch failures from HTTP clients. The vendor message
+            // stays on the previous exception and is not echoed to the sender.
+            throw new RejectWebhookException(406, self::REJECTION_REASON, $e);
+        }
+
+        return $message;
+    }
+
+    /**
+     * Rejects non-string signed fields up front, so the AWS validator never
+     * sees them (it would raise TypeErrors or "Array to string" warnings).
+     */
+    private function assertStringFields(Message $message): void
+    {
+        foreach (self::STRING_FIELDS as $field) {
+            if (isset($message[$field]) && !\is_string($message[$field])) {
+                throw new \InvalidArgumentException(\sprintf('SNS message field "%s" must be a string.', $field));
+            }
         }
     }
 }

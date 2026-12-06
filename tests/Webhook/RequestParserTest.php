@@ -208,8 +208,15 @@ EOF;
         $request->headers->set('x-amz-sns-message-id', '165545c9-2a5c-472c-8df2-7ff2be2b3b1b');
         $request->headers->set('x-amz-sns-topic-arn', 'arn:aws:sns:us-west-2:123456789012:MyTopic');
 
-        $this->expectException(RejectWebhookException::class);
-        $this->expectExceptionMessage('The message signature is invalid.');
-        $parser->parse($request, '');
+        try {
+            $parser->parse($request, '');
+            $this->fail('Expected RejectWebhookException.');
+        } catch (RejectWebhookException $e) {
+            // The response reason is generic; the vendor message is kept as the previous exception.
+            $this->assertSame(406, $e->getStatusCode());
+            $this->assertSame('Invalid SNS message.', $e->getMessage());
+            $this->assertInstanceOf(InvalidSnsMessageException::class, $e->getPrevious());
+            $this->assertSame('The message signature is invalid.', $e->getPrevious()->getMessage());
+        }
     }
 }
