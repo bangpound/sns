@@ -6,9 +6,14 @@
     "require": {
         "php": ">=8.4",
         "aws/aws-php-sns-message-validator": "^1.9",
-        "aws/aws-sdk-php": "^3.315",
         "psr/container": "^2.0",
-        "psr/log": "^3.0"
+        "psr/log": "^3.0",
+        "symfony/dependency-injection": "^7.1 | ^8.0",
+        "symfony/http-client": "^7.1 | ^8.0",
+        "symfony/http-client-contracts": "^3.0",
+        "symfony/http-foundation": "^7.1 | ^8.0",
+        "symfony/remote-event": "^7.1 | ^8.0",
+        "symfony/webhook": "^7.1 | ^8.0"
     },
     "autoload": {
         "psr-4": {
@@ -27,18 +32,16 @@
         }
     ],
     "require-dev": {
+        "aws/aws-sdk-php": "^3.315",
         "colinodell/psr-testlogger": "^1.3",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/phpstan": "^2.4",
-        "phpunit/phpunit": "^11.2 | ^12.0 | ^13.0",
-        "symfony/dependency-injection": "^7.1 | ^8.0",
-        "symfony/framework-bundle": "^7.1 | ^8.0",
-        "symfony/http-client": "^7.1 | ^8.0",
-        "symfony/http-foundation": "^7.1 | ^8.0",
-        "symfony/remote-event": "^7.1 | ^8.0",
-        "symfony/webhook": "^7.1 | ^8.0"
+        "phpunit/phpunit": "^11.2 | ^12.0 | ^13.0"
     },
     "config": {
         "sort-packages": true
+    },
+    "suggest": {
+        "aws/aws-sdk-php": "Required by SubscriptionConfirmationApiConsumer to confirm subscriptions via the SNS API"
     }
 }
