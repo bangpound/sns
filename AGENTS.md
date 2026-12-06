@@ -1,5 +1,54 @@
 # Agent Instructions
 
+This is the single source of agent instructions for this repository. `CLAUDE.md` only points here — edit this file, not that one.
+
+## Commands
+
+Requires PHP >= 8.4.
+
+```bash
+composer install                                   # Install dependencies
+vendor/bin/phpunit                                 # Run all tests
+vendor/bin/phpunit tests/Webhook/RequestParserTest.php                 # One file
+vendor/bin/phpunit --filter testMethodName tests/Webhook/RequestParserTest.php  # One method
+```
+
+PHPUnit is configured strictly (`phpunit.xml`): `requireCoverageMetadata=true`, `failOnRisky=true`, `failOnWarning=true`. Every test class needs a `#[CoversClass]` (or equivalent) attribute or the suite fails.
+
+## Development Process
+
+**TDD is mandatory.** Every feature or bug fix follows red → green → refactor:
+1. Write a failing test first and confirm it fails for the right reason.
+2. Write the minimal source code to make it pass.
+3. Refactor with the suite green.
+
+Because coverage metadata is enforced, a new class starts with its test class carrying `#[CoversClass]`.
+
+**Never commit directly to `main`.** All changes — features, fixes, refactors — go through a branch and pull request.
+
+## Architecture
+
+A library integrating AWS SNS webhooks with Symfony's Webhook and RemoteEvent components (namespace `Bangpound\Sns\`, PSR-4 from `src/`). Request flow:
+
+1. **`RequestMatcher/SnsHeaderRequestMatcher`** — rejects requests missing the required `x-amz-sns-*` headers.
+2. **`Webhook/RequestParser`** — parses the body into a `Message`, validates the AWS signature (certificates fetched via `CertificateClient`), then delegates to `PayloadConverter`.
+3. **`RemoteEvent/PayloadConverter`** — maps the SNS `Type` field to one of three `RemoteEvent` subclasses: `Notification`, `SubscriptionConfirmation`, `UnsubscribeConfirmation`.
+4. **`RemoteEvent/Consumer`** — routes events to handlers through a PSR-11 service locator keyed by event name.
+5. **`Messenger/MessageDecoder`** (optional) — routes `Notification` events to Symfony Messenger message factories, matched by topic ARN and subject regex.
+
+Key design points:
+
+- `Message` extends the AWS SDK `BaseMessage`, adding `fromJson()` and `fromRequest()` factories.
+- `CertificateClient` wraps a Symfony HTTP client. `HttpClient/FakeCacheHeaderClient` / `FakeCacheHeaderResponse` inject cache headers on certificate responses, because AWS SNS certificate responses don't reliably send them.
+- Traits `SignedMessage`, `Subscribable`, `Unsubscribable` compose shared fields onto the three event types.
+- `SubscriptionConfirmation` has two consumer implementations: `SubscriptionConfirmationApiConsumer` (confirms via the SNS API) and `SubscriptionConfirmationHttpGetConsumer` (HTTP GET on the subscribe URL). `UnsubscribeConfirmationConsumer` handles unsubscribes.
+
+### Test fixtures
+
+`tests/fixtures/sns/` holds PHP files returning arrays of sample SNS payloads for all three message types. Tests use these fixtures directly rather than mocking the AWS validator.
+
+## Issue tracking
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 > **Architecture in one line:** Issues live in a local Dolt database
