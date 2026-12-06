@@ -15,7 +15,7 @@ class MessageDecoder implements LoggerAwareInterface
     use LoggerAwareTrait;
 
     /**
-     * @param array{topic_arn: string[], subject: string[], type: string}[] $map
+     * @param list<array{factory: string, topic_arn: list<string>, subject: list<string>}> $map Routes: a factory service id plus regex patterns for the topic ARN and (optionally empty) subject
      */
     public function __construct(
         #[Autowire(param: 'sns_router')]

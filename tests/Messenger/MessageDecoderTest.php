@@ -19,6 +19,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 class MessageDecoderTest extends TestCase
 {
     private ServiceLocator $serviceLocator;
+    /** @var list<array{factory: string, topic_arn: list<string>, subject: list<string>}> */
     private array $map;
 
     protected function setUp(): void
