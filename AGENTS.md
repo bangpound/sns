@@ -11,9 +11,15 @@ composer install                                   # Install dependencies
 vendor/bin/phpunit                                 # Run all tests
 vendor/bin/phpunit tests/Webhook/RequestParserTest.php                 # One file
 vendor/bin/phpunit --filter testMethodName tests/Webhook/RequestParserTest.php  # One method
+vendor/bin/phpstan analyse                         # Static analysis (level 8)
+vendor/bin/php-cs-fixer fix                        # Apply code style (@Symfony)
 ```
 
 PHPUnit is configured strictly (`phpunit.xml`): `requireCoverageMetadata=true`, `failOnRisky=true`, `failOnWarning=true`. Every test class needs a `#[CoversClass]` (or equivalent) attribute or the suite fails.
+
+PHPStan existing errors live in `phpstan-baseline.neon`. New code must pass level 8 without adding to it. When you fix a baselined error, regenerate the baseline with `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon`. PHP-CS-Fixer supports PHP syntax only up to 8.5, so run it under PHP 8.4 or 8.5.
+
+CI (`.github/workflows/ci.yml`) runs three parallel jobs: tests on PHP 8.4 and 8.5 with lowest and highest dependencies; lint (`composer validate`, `composer audit`, PHPStan, PHP-CS-Fixer); and coverage. Coverage goes to the job summary and a sticky PR comment.
 
 ## Development Process
 
