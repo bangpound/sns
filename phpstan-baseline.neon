@@ -205,24 +205,6 @@ parameters:
 			path: tests/Messenger/MessageDecoderTest.php
 
 		-
-			message: '#^Parameter \#1 \$map of class Bangpound\\Sns\\Messenger\\MessageDecoder constructor expects array\<array\{topic_arn\: array\<string\>, subject\: array\<string\>, type\: string\}\>, array\{array\{factory\: ''test'', topic_arn\: array\{''\(\?P\<invalid''\}, subject\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Messenger/MessageDecoderTest.php
-
-		-
-			message: '#^Parameter \#1 \$map of class Bangpound\\Sns\\Messenger\\MessageDecoder constructor expects array\<array\{topic_arn\: array\<string\>, subject\: array\<string\>, type\: string\}\>, array\{array\{factory\: ''test'', topic_arn\: array\{''arn\:aws\:sns\:us\-east…''\}, subject\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Messenger/MessageDecoderTest.php
-
-		-
-			message: '#^Property Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:\$map type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Messenger/MessageDecoderTest.php
-
-		-
 			message: '#^Property Bangpound\\Sns\\Tests\\Messenger\\MessageDecoderTest\:\:\$serviceLocator with generic class Symfony\\Component\\DependencyInjection\\ServiceLocator does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
