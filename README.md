@@ -100,10 +100,14 @@ The factory is called with the `Notification`, then one array of named captures 
 
 ```bash
 composer install
-vendor/bin/phpunit
+vendor/bin/phpunit                 # Tests
+vendor/bin/phpstan analyse         # Static analysis (level 8, with baseline)
+vendor/bin/php-cs-fixer check      # Code style (@Symfony); `fix` to apply
 ```
 
 PHPUnit runs in strict mode: every test class needs coverage metadata (`#[CoversClass]`), and risky tests and warnings fail the run. Sample SNS payloads for all three message types live in `tests/fixtures/sns/`.
+
+CI runs the tests on PHP 8.4 and 8.5 against the lowest and highest allowed dependencies, runs the linters plus `composer validate` and `composer audit`, and posts a code coverage summary on each pull request.
 
 Changes are made test-first and go through pull requests. See [AGENTS.md](AGENTS.md) for contributor and agent guidelines.
 
