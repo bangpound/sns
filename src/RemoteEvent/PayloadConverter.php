@@ -11,13 +11,17 @@ class PayloadConverter implements PayloadConverterInterface
 {
     public function convert(array $payload): RemoteEvent
     {
-        $message = new Message($payload);
-
-        return match ($message['Type']) {
-            SnsRemoteEvent::SUBSCRIPTION_CONFIRMATION => new SubscriptionConfirmation($message),
-            SnsRemoteEvent::NOTIFICATION => new Notification($message),
-            SnsRemoteEvent::UNSUBSCRIBE_CONFIRMATION => new UnsubscribeConfirmation($message),
-            default => throw new \UnexpectedValueException(sprintf('Unknown SNS message type "%s".', $message['Type'])),
+        // Check the type before building the Message: newer versions of the AWS
+        // validator reject unknown types in the Message constructor with their own
+        // exception, which would make this converter's behavior version-dependent.
+        $type = $payload['Type'] ?? null;
+        $eventClass = match ($type) {
+            SnsRemoteEvent::SUBSCRIPTION_CONFIRMATION => SubscriptionConfirmation::class,
+            SnsRemoteEvent::NOTIFICATION => Notification::class,
+            SnsRemoteEvent::UNSUBSCRIBE_CONFIRMATION => UnsubscribeConfirmation::class,
+            default => throw new \UnexpectedValueException(sprintf('Unknown SNS message type "%s".', is_string($type) ? $type : get_debug_type($type))),
         };
+
+        return new $eventClass(new Message($payload));
     }
 }
