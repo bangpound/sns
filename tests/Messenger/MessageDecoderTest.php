@@ -44,7 +44,7 @@ class MessageDecoderTest extends TestCase
         ];
     }
 
-    public function testReturnsMessageClassNameFromTopicArn()
+    public function testReturnsMessageClassNameFromTopicArn(): void
     {
         $router = new MessageDecoder($this->map, $this->serviceLocator);
         $message = include __DIR__.'/../fixtures/sns/notification.php';
@@ -52,7 +52,7 @@ class MessageDecoderTest extends TestCase
         $this->assertInstanceOf(\stdClass::class, $object);
     }
 
-    public function testHandlesNullSubject()
+    public function testHandlesNullSubject(): void
     {
         $router = new MessageDecoder($this->map, $this->serviceLocator);
         $message = include __DIR__.'/../fixtures/sns/notification.php';
@@ -60,7 +60,7 @@ class MessageDecoderTest extends TestCase
         $this->assertInstanceOf(\stdClass::class, $object);
     }
 
-    public function testThrowsWhenNoMappingMatchesTopic()
+    public function testThrowsWhenNoMappingMatchesTopic(): void
     {
         $router = new MessageDecoder($this->map, $this->serviceLocator);
         $message = include __DIR__.'/../fixtures/sns/notification.php';
@@ -69,7 +69,7 @@ class MessageDecoderTest extends TestCase
         $router('not-an-arn', 'Some Notification', new Notification($message));
     }
 
-    public function testLogsErrorAndSkipsOnInvalidRegexPattern()
+    public function testLogsErrorAndSkipsOnInvalidRegexPattern(): void
     {
         $logger = new TestLogger();
         $router = new MessageDecoder([
@@ -88,7 +88,7 @@ class MessageDecoderTest extends TestCase
         $router('arn:aws:sns:us-east-2:826186905853:donation_notifications', null, new Notification($message));
     }
 
-    public function testTopicArnPatternWithForwardSlash()
+    public function testTopicArnPatternWithForwardSlash(): void
     {
         // A pattern containing / should not break the regex delimiter
         $router = new MessageDecoder([

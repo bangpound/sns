@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(UnsubscribeConfirmation::class)]
 class PayloadConverterTest extends TestCase
 {
-    public function testRejectsUnknownType()
+    public function testRejectsUnknownType(): void
     {
         $payloadConverter = new PayloadConverter();
         $this->expectException(\UnexpectedValueException::class);
@@ -36,7 +36,7 @@ class PayloadConverterTest extends TestCase
         ]);
     }
 
-    public function testConvertsPayload()
+    public function testConvertsPayload(): void
     {
         $payloadConverter = new PayloadConverter();
         $event = $payloadConverter->convert([
@@ -55,7 +55,7 @@ class PayloadConverterTest extends TestCase
         $this->assertInstanceOf(\DateTimeInterface::class, $event->getTimestamp());
     }
 
-    public function testConvertsNotification()
+    public function testConvertsNotification(): void
     {
         $payloadConverter = new PayloadConverter();
         $event = $payloadConverter->convert([
@@ -74,7 +74,7 @@ class PayloadConverterTest extends TestCase
         $this->assertInstanceOf(\DateTimeInterface::class, $event->getTimestamp());
     }
 
-    public function testConvertsUnsubscribeConfirmation()
+    public function testConvertsUnsubscribeConfirmation(): void
     {
         $payloadConverter = new PayloadConverter();
         $event = $payloadConverter->convert([

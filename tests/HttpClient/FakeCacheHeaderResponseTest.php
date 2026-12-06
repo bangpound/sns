@@ -14,13 +14,13 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 #[UsesClass(FakeCacheHeaderClient::class)]
 class FakeCacheHeaderResponseTest extends TestCase
 {
-    public function testGetHeadersContainsFakedCacheHeader()
+    public function testGetHeadersContainsFakedCacheHeader(): void
     {
         $response = new FakeCacheHeaderResponse(new MockResponse());
         $this->assertEquals(['public, max-age=2592000, s-maxage=2592000'], $response->getHeaders()['cache-control']);
     }
 
-    public function testGetStatusCode()
+    public function testGetStatusCode(): void
     {
         $response = new FakeCacheHeaderResponse(new MockResponse('', [
             'http_code' => 400,
@@ -28,7 +28,7 @@ class FakeCacheHeaderResponseTest extends TestCase
         $this->assertEquals(400, $response->getStatusCode());
     }
 
-    public function testGetContent()
+    public function testGetContent(): void
     {
         $client = new FakeCacheHeaderClient(new MockHttpClient(new MockResponse('{"foo":"bar"}')));
         $response = $client->request('GET', 'https://example.com');
@@ -36,7 +36,7 @@ class FakeCacheHeaderResponseTest extends TestCase
         $this->assertEquals('{"foo":"bar"}', $response->getContent());
     }
 
-    public function testToArray()
+    public function testToArray(): void
     {
         $client = new FakeCacheHeaderClient(new MockHttpClient(new MockResponse('{"foo":"bar"}')));
         $response = $client->request('GET', 'https://example.com');
@@ -44,7 +44,7 @@ class FakeCacheHeaderResponseTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $response->toArray());
     }
 
-    public function testCancelDelegatesToInnerResponse()
+    public function testCancelDelegatesToInnerResponse(): void
     {
         $inner = new MockResponse();
         $response = new FakeCacheHeaderResponse($inner);
@@ -52,14 +52,14 @@ class FakeCacheHeaderResponseTest extends TestCase
         $this->assertTrue($inner->getInfo('canceled'));
     }
 
-    public function testGetInfoDelegatesToInnerResponse()
+    public function testGetInfoDelegatesToInnerResponse(): void
     {
         $inner = new MockResponse('', ['http_code' => 201]);
         $response = new FakeCacheHeaderResponse($inner);
         $this->assertSame(201, $response->getInfo('http_code'));
     }
 
-    public function testGetInfoWithNullReturnsArray()
+    public function testGetInfoWithNullReturnsArray(): void
     {
         $inner = new MockResponse();
         $response = new FakeCacheHeaderResponse($inner);

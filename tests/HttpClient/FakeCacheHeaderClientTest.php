@@ -16,7 +16,7 @@ class FakeCacheHeaderClientTest extends TestCase
 {
     private $url = 'https://jsonplaceholder.typicode.com/posts/1';
 
-    public function testRequestReturnsFakedCacheHeadersResponseInstance()
+    public function testRequestReturnsFakedCacheHeadersResponseInstance(): void
     {
         $response = new MockResponse();
 

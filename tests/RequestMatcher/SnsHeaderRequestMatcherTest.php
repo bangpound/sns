@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 #[CoversClass(SnsHeaderRequestMatcher::class)]
 class SnsHeaderRequestMatcherTest extends TestCase
 {
-    public function testMatchesSubscriptionConfirmation()
+    public function testMatchesSubscriptionConfirmation(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'SubscriptionConfirmation');
@@ -23,7 +23,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testMatchesNotification()
+    public function testMatchesNotification(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'Notification');
@@ -37,7 +37,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testMatchesUnsubscribeConfirmation()
+    public function testMatchesUnsubscribeConfirmation(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'UnsubscribeConfirmation');
@@ -51,7 +51,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testDoesNotMatchMissingMessageTypeHeader()
+    public function testDoesNotMatchMissingMessageTypeHeader(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-id', '165545c9-2a5c-472c-8df2-7ff2be2b3b1b');
@@ -62,7 +62,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertFalse($requestMatcher->matches($request));
     }
 
-    public function testDoesNotMatchMissingMessageIdHeader()
+    public function testDoesNotMatchMissingMessageIdHeader(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'SubscriptionConfirmation');
@@ -73,7 +73,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertFalse($requestMatcher->matches($request));
     }
 
-    public function testDoesNotMatchMissingTopicArnHeader()
+    public function testDoesNotMatchMissingTopicArnHeader(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'SubscriptionConfirmation');
@@ -84,7 +84,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertFalse($requestMatcher->matches($request));
     }
 
-    public function testDoesNotMatchInvalidMessageType()
+    public function testDoesNotMatchInvalidMessageType(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'UnknownType');
@@ -97,7 +97,7 @@ class SnsHeaderRequestMatcherTest extends TestCase
         $this->assertFalse($requestMatcher->matches($request));
     }
 
-    public function testDoesNotMatchNotificationWithoutSubscriptionArnHeader()
+    public function testDoesNotMatchNotificationWithoutSubscriptionArnHeader(): void
     {
         $request = Request::create('/');
         $request->headers->set('x-amz-sns-message-type', 'Notification');

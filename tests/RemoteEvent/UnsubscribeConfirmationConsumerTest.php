@@ -43,7 +43,7 @@ class UnsubscribeConfirmationConsumerTest extends TestCase
      * Test that the consume method correctly logs the RemoteEvent message
      * and payload.
      */
-    public function testConsumesMessageAndLogsContents()
+    public function testConsumesMessageAndLogsContents(): void
     {
         $message = new Message(
             [
