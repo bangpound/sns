@@ -83,4 +83,11 @@ class NotificationTest extends TestCase
         $event = new Notification($this->makeMessage());
         $this->assertSame('https://sns.us-west-2.amazonaws.com/?Action=Unsubscribe', $event->getUnsubscribeURL());
     }
+
+    public function testGetUnsubscribeUrlReturnsNullWhenAbsent(): void
+    {
+        // UnsubscribeURL is not signed, so a sender can omit it.
+        $event = new Notification($this->makeMessage(['UnsubscribeURL' => null]));
+        $this->assertNull($event->getUnsubscribeURL());
+    }
 }

@@ -12,8 +12,9 @@ trait Unsubscribable
      *
      * NOT signed: an attacker replaying a captured message can change it.
      * Never fetch it without checking the host (https, sns.<region>.amazonaws.com).
+     * Returns null when the sender omitted it.
      */
-    public function getUnsubscribeURL(): string
+    public function getUnsubscribeURL(): ?string
     {
         return $this->message['UnsubscribeURL'] ?? $this->message['UnsubscribeUrl'];
     }
