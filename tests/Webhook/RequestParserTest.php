@@ -219,4 +219,41 @@ EOF;
             $this->assertSame('The message signature is invalid.', $e->getPrevious()->getMessage());
         }
     }
+
+    public function testRejectsPayloadTheConverterCannotConvert(): void
+    {
+        $payloadJson = json_encode([
+            'Type' => 'Notification',
+            'MessageId' => '165545c9-2a5c-472c-8df2-7ff2be2b3b1b',
+            'TopicArn' => 'arn:aws:sns:us-west-2:123456789012:MyTopic',
+            'Message' => 'hello',
+            'Timestamp' => '2012-04-26T20:45:04.751Z',
+            'SignatureVersion' => '1',
+            'Signature' => 'EXAMPLE',
+            'SigningCertURL' => 'https://sns.us-west-2.amazonaws.com/SimpleNotificationService-f3ecfb7224c7233fe7bb5f59f96de52f.pem',
+        ], \JSON_THROW_ON_ERROR);
+
+        $validator = $this->getMockBuilder(MessageValidator::class)->getMock();
+        $validator->expects($this->once())->method('validate');
+
+        $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
+        $payloadConverter->expects($this->once())->method('convert')->willThrowException(new \UnexpectedValueException('Unknown SNS message type "Bogus".'));
+
+        $parser = new RequestParser($validator, $payloadConverter);
+
+        $request = Request::create('/', 'POST', [], [], [], [], $payloadJson);
+        $request->headers->set('x-amz-sns-message-type', 'Notification');
+        $request->headers->set('x-amz-sns-message-id', '165545c9-2a5c-472c-8df2-7ff2be2b3b1b');
+        $request->headers->set('x-amz-sns-topic-arn', 'arn:aws:sns:us-west-2:123456789012:MyTopic');
+        $request->headers->set('x-amz-sns-subscription-arn', 'arn:aws:sns:us-west-2:123456789012:MyTopic:abc');
+
+        try {
+            $parser->parse($request, '');
+            $this->fail('Expected RejectWebhookException.');
+        } catch (RejectWebhookException $e) {
+            $this->assertSame(406, $e->getStatusCode());
+            $this->assertSame('Invalid SNS message.', $e->getMessage());
+            $this->assertInstanceOf(\UnexpectedValueException::class, $e->getPrevious());
+        }
+    }
 }
