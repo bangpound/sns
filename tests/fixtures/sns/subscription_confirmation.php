@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Bangpound\Sns\Message;
 
 return new Message(json_decode(/* @lang json */ '{

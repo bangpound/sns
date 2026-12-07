@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bangpound\Sns\RemoteEvent;
 
 use Bangpound\Sns\Message;

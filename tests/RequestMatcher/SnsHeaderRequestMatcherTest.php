@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bangpound\Sns\Tests\RequestMatcher;
 
 use Bangpound\Sns\RequestMatcher\SnsHeaderRequestMatcher;

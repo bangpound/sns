@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bangpound\Sns\Webhook;
 
 use Aws\Sns\Exception\InvalidSnsMessageException;
