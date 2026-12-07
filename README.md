@@ -6,7 +6,7 @@ The library checks that a request comes from SNS, verifies the message signature
 
 ## Requirements
 
-- PHP >= 8.4
+- PHP >= 8.3
 - Symfony 7.1+ or 8.x
 
 The Symfony components and `aws/aws-php-sns-message-validator` are installed with the library. `symfony/http-client` (for `CertificateClient` and `SubscriptionConfirmationHttpGetConsumer`; only the contracts are required) and `aws/aws-sdk-php` (only for `SubscriptionConfirmationApiConsumer`) are optional and not installed with the library.
@@ -178,7 +178,7 @@ vendor/bin/php-cs-fixer check      # Code style (@Symfony); `fix` to apply
 
 PHPUnit runs in strict mode: every test class needs coverage metadata (`#[CoversClass]`), and risky tests and warnings fail the run. Sample SNS payloads for all three message types live in `tests/fixtures/sns/`.
 
-CI runs the tests on PHP 8.4 and 8.5 against the lowest and highest allowed dependencies, runs the linters plus `composer validate` and `composer audit`, and posts a code coverage summary on each pull request.
+CI runs the tests on PHP 8.3, 8.4 and 8.5 against the lowest and highest allowed dependencies, runs the linters plus `composer validate` and `composer audit`, and posts a code coverage summary on each pull request.
 
 Changes are made test-first and go through pull requests. See [AGENTS.md](AGENTS.md) for contributor and agent guidelines.
 
