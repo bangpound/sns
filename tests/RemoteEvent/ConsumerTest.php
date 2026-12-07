@@ -10,6 +10,7 @@ use Bangpound\Sns\RemoteEvent\UnsubscribeConfirmation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\RemoteEvent\Consumer\ConsumerInterface;
 use Symfony\Component\RemoteEvent\RemoteEvent;
@@ -22,6 +23,18 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
 #[UsesClass(UnsubscribeConfirmation::class)]
 class ConsumerTest extends TestCase
 {
+    public function testLocatorIsWiredToTheBangpoundSnsHandlerTag(): void
+    {
+        $parameter = (new \ReflectionMethod(Consumer::class, '__construct'))->getParameters()[0];
+        $attributes = $parameter->getAttributes(AutowireLocator::class);
+
+        $this->assertCount(1, $attributes);
+        $this->assertEquals(
+            (new AutowireLocator('bangpound_sns.handler', indexAttribute: 'type'))->value,
+            $attributes[0]->newInstance()->value,
+        );
+    }
+
     public function testConsumesSubscriptionConfirmation(): void
     {
         $innerConsumer = $this->createMock(ConsumerInterface::class);
