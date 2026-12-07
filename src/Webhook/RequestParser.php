@@ -25,7 +25,8 @@ use Symfony\Component\Webhook\Exception\RejectWebhookException;
  * body is not valid JSON, or that lack the x-amz-sns-* headers; bodies that are
  * not a well-formed SNS envelope (including raw message delivery); non-string
  * signed fields; and messages whose signature fails validation or whose
- * certificate cannot be fetched. The vendor error is attached as the previous
+ * certificate cannot be fetched, and verified payloads the converter cannot
+ * convert (unknown Type). The vendor error is attached as the previous
  * exception and not echoed to the sender.
  *
  * The signature is the only authentication. The webhook `secret` is ignored.
@@ -75,7 +76,12 @@ class RequestParser extends AbstractRequestParser
     {
         $message = $this->createVerifiedMessage($request);
 
-        return $this->payloadConverter->convert($message->toArray());
+        try {
+            return $this->payloadConverter->convert($message->toArray());
+        } catch (\UnexpectedValueException $e) {
+            // An unconvertible (e.g. unknown Type) payload is a bad request, not a server error.
+            throw new RejectWebhookException(406, self::REJECTION_REASON, $e);
+        }
     }
 
     /**
