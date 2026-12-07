@@ -64,10 +64,11 @@ services:
     # bangpound_sns.topic_arns parameter. The remaining arguments are optional
     # hardening: $requireSignatureVersion2 (bool), $maxAgeSeconds (int) and
     # $clock (a Psr\Clock\ClockInterface; the system clock when omitted).
-    Bangpound\Sns\Webhook\RequestParser:
-        arguments:
-            $requireSignatureVersion2: true
-            $maxAgeSeconds: 3600
+    Bangpound\Sns\Webhook\RequestParser: ~
+    # To opt in to the optional checks (both off by default):
+    #     arguments:
+    #         $requireSignatureVersion2: true   # only once every topic signs with v2
+    #         $maxAgeSeconds: 86400             # generous: SNS retries for a long time
 
     # Registered as the `sns` consumer; collects services tagged bangpound_sns.handler,
     # indexed by their `type` attribute.
