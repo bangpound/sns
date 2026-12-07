@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return new Bangpound\Sns\Message(json_decode(/* @lang json */ '{
   "Type": "Notification",
   "MessageId": "22b80b92-fdea-4c2c-8f9d-bdfb0c7bf324",

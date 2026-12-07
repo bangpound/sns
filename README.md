@@ -126,7 +126,7 @@ All three events extend `RemoteEvent\RemoteEvent` and expose:
 - `getSignatureVersion()`, `getSignature()` and `getSigningCertUrl()`.
 - `getSubject()` on `Notification` (signed when present; `null` if absent).
 - `getSubscribeUrl()` and `getToken()` on `SubscriptionConfirmation` and `UnsubscribeConfirmation` (signed).
-- `getUnsubscribeURL()` on `Notification` (**not signed**; `null` if absent).
+- `getUnsubscribeUrl()` on `Notification` (**not signed**; `null` if absent).
 - `getId()` (the `MessageId`), `getName()` (the SNS `Type`) and `getPayload()` from Symfony's `RemoteEvent`.
 
 The underlying `Bangpound\Sns\Message` is available as `$event->message`, which also holds unsigned fields such as `MessageAttributes`.
@@ -143,7 +143,7 @@ It takes an optional `Symfony\Contracts\Cache\CacheInterface` and a TTL in secon
 - **Any AWS account can send your endpoint validly signed messages**, because anyone can subscribe your URL to a topic in their own account. `RequestParser` therefore requires a topic allowlist, the `bangpound_sns.topic_arns` parameter (constructor argument `$topicArns`): a list of regex bodies, each of which must match the whole `TopicArn` (as if wrapped in `^(?:...)$`, no delimiters, `/` and `#` need no escaping). It is checked after the signature, so the ARN is the signed one, and applies to all three message types, so subscription confirmations from foreign topics are rejected with `406` too. Pin the account ID. An empty list rejects every message; `['.*']` is the explicit (unsafe) allow-all. An invalid or non-string pattern throws an `InvalidArgumentException` when the parser is constructed.
 - **Optional `$requireSignatureVersion2`** (default `false`): when `true`, messages signed with `SignatureVersion` 1 (SHA1) are rejected. Enable it if your topics sign with version 2 (check the topic's `SignatureVersion` attribute).
 - **Optional `$maxAgeSeconds`** (default `null`, off): rejects messages whose signed `Timestamp` differs from the current time by more than this many seconds. The comparison is symmetric, so a `Timestamp` further in the future than the limit is rejected too, as is an unparseable one. Time comes from the optional `$clock` (`Psr\Clock\ClockInterface`), or the system clock when omitted. Keep it generous: SNS retries deliveries for a long time and your clock may drift. It limits replay of captured messages but does not prevent it.
-- **Unsigned fields are untrusted.** The signature covers `Message`, `MessageId`, `Subject`, `Timestamp`, `TopicArn`, `Type` and, for confirmations, `SubscribeURL` and `Token`. `UnsubscribeURL`, `MessageAttributes` and any extra keys are not covered, so an attacker who replays a captured message can change them. Never fetch `getUnsubscribeURL()` without checking the host (the way `SubscriptionConfirmationHttpGetConsumer` does for `SubscribeURL`), and never trust `MessageAttributes`.
+- **Unsigned fields are untrusted.** The signature covers `Message`, `MessageId`, `Subject`, `Timestamp`, `TopicArn`, `Type` and, for confirmations, `SubscribeURL` and `Token`. `UnsubscribeURL`, `MessageAttributes` and any extra keys are not covered, so an attacker who replays a captured message can change them. Never fetch `getUnsubscribeUrl()` without checking the host (the way `SubscriptionConfirmationHttpGetConsumer` does for `SubscribeURL`), and never trust `MessageAttributes`.
 - **Handlers must be idempotent on `MessageId`.** SNS delivers at least once, so it retries and may deliver duplicates, and a captured message can be replayed within the optional `$maxAgeSeconds` window (or at any time without it). The library does not deduplicate: handlers must.
 - **`SignatureVersion` 1 (SHA1) is accepted by default** as well as 2 (SHA256), because SNS topics may still sign with version 1; see `$requireSignatureVersion2`.
 - **Raw message delivery is not supported.** The body must be the SNS JSON envelope; anything else is rejected with `406`.
@@ -151,6 +151,7 @@ It takes an optional `Symfony\Contracts\Cache\CacheInterface` and a TTL in secon
 ## Upgrading from 0.1
 
 - **Topic allowlist required:** `RequestParser` now requires the `bangpound_sns.topic_arns` parameter, a list of full-match regexes for the topic ARNs you accept (pin the account ID). Without it the container fails to compile; messages from other topics are rejected with `406`.
+- **`getUnsubscribeURL()` renamed to `getUnsubscribeUrl()`**, matching `getSubscribeUrl()` and `getSigningCertUrl()`. PHP method names are case-insensitive, so existing calls keep working; update them for consistency.
 - **Handler tag renamed:** `app.sns.handler` is now `bangpound_sns.handler`. Update the tags on your handler services; the `type` attribute is unchanged.
 - **`Messenger\MessageDecoder` removed**, together with the `sns_router` parameter and the `app.sns.message_factory` tag. Remove them from your configuration and route notifications in your own `Notification` handler.
 - **Caching helpers removed:** `HttpClient\FakeCacheHeaderClient`, `FakeCacheHeaderResponse` and the `certificate_client.http_client.caching` service are gone. Pass a cache to `CertificateClient` instead.

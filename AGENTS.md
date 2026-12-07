@@ -17,7 +17,7 @@ vendor/bin/php-cs-fixer fix                        # Apply code style (@Symfony)
 
 PHPUnit is configured strictly (`phpunit.xml`): `requireCoverageMetadata=true`, `failOnRisky=true`, `failOnWarning=true`. Every test class needs a `#[CoversClass]` (or equivalent) attribute or the suite fails.
 
-PHPStan runs at level 8 with no baseline: fix errors rather than suppressing them. PHP-CS-Fixer enforces `@Symfony` plus `void_return`. PHP-CS-Fixer supports PHP syntax only up to 8.5, so run it under PHP 8.3, 8.4 or 8.5.
+PHPStan runs at level 8 with no baseline: fix errors rather than suppressing them. PHP-CS-Fixer enforces `@Symfony` plus `void_return` and `declare_strict_types` (every file starts with `declare(strict_types=1);`). PHP-CS-Fixer supports PHP syntax only up to 8.5, so run it under PHP 8.3, 8.4 or 8.5.
 
 CI (`.github/workflows/ci.yml`) runs three parallel jobs: tests on PHP 8.3, 8.4 and 8.5 with lowest and highest dependencies; lint (`composer validate`, `composer audit`, PHPStan, PHP-CS-Fixer); and coverage. Coverage goes to the job summary and a sticky PR comment.
 

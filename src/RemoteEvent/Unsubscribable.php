@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bangpound\Sns\RemoteEvent;
 
 /**
@@ -14,7 +16,7 @@ trait Unsubscribable
      * Never fetch it without checking the host (https, sns.<region>.amazonaws.com).
      * Returns null when the sender omitted it.
      */
-    public function getUnsubscribeURL(): ?string
+    public function getUnsubscribeUrl(): ?string
     {
         return $this->message['UnsubscribeURL'] ?? $this->message['UnsubscribeUrl'];
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bangpound\Sns\Tests\RemoteEvent;
 
 use Bangpound\Sns\Message;
@@ -81,13 +83,19 @@ class NotificationTest extends TestCase
     public function testGetUnsubscribeUrl(): void
     {
         $event = new Notification($this->makeMessage());
-        $this->assertSame('https://sns.us-west-2.amazonaws.com/?Action=Unsubscribe', $event->getUnsubscribeURL());
+        $this->assertSame('https://sns.us-west-2.amazonaws.com/?Action=Unsubscribe', $event->getUnsubscribeUrl());
     }
 
     public function testGetUnsubscribeUrlReturnsNullWhenAbsent(): void
     {
         // UnsubscribeURL is not signed, so a sender can omit it.
         $event = new Notification($this->makeMessage(['UnsubscribeURL' => null]));
-        $this->assertNull($event->getUnsubscribeURL());
+        $this->assertNull($event->getUnsubscribeUrl());
+    }
+
+    public function testUnsubscribeUrlGetterIsDeclaredInCamelCase(): void
+    {
+        // PHP method names are case-insensitive, so only the declaration shows the casing.
+        $this->assertSame('getUnsubscribeUrl', (new \ReflectionMethod(Notification::class, 'getUnsubscribeUrl'))->getName());
     }
 }
