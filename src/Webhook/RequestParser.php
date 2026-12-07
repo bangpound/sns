@@ -7,6 +7,7 @@ use Aws\Sns\MessageValidator;
 use Bangpound\Sns\Message;
 use Bangpound\Sns\RemoteEvent\PayloadConverter;
 use Bangpound\Sns\RequestMatcher\SnsHeaderRequestMatcher;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\ChainRequestMatcher;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,8 +31,9 @@ use Symfony\Component\Webhook\Exception\RejectWebhookException;
  * exception and not echoed to the sender.
  *
  * The signature is the only authentication. The webhook `secret` is ignored.
- * Validly signed messages from any AWS account are accepted: authorize the
- * TopicArn in your consumers.
+ * Validly signed messages are accepted only from topics matching the required
+ * TopicArn allowlist, and optionally only with SignatureVersion 2 and a recent
+ * Timestamp. All of these checks run after signature validation.
  */
 class RequestParser extends AbstractRequestParser
 {
@@ -48,13 +50,49 @@ class RequestParser extends AbstractRequestParser
     ];
 
     /**
-     * @param MessageValidator $messageValidator should be built with CertificateClient as its certificate client
+     * Control character delimiter, so patterns containing `/`, `#` and so on
+     * need no escaping.
+     */
+    private const string DELIMITER = "\x01";
+
+    /** @var list<string> compiled topic ARN patterns */
+    private readonly array $topicArnPatterns;
+
+    /**
+     * @param MessageValidator    $messageValidator         should be built with CertificateClient as its certificate client
+     * @param array<mixed>        $topicArns                Allowlist of topic ARNs (a list of strings, validated here): regex bodies without delimiters, each of which must match the whole
+     *                                                      TopicArn. A message whose TopicArn matches none is rejected. An empty list rejects every message;
+     *                                                      use ['.*'] to accept any topic explicitly (not recommended).
+     * @param bool                $requireSignatureVersion2 reject messages signed with SignatureVersion 1 (SHA1); off by default because
+     *                                                      topics may still sign with version 1
+     * @param int|null            $maxAgeSeconds            reject messages whose signed Timestamp differs from now by more than this many seconds, in
+     *                                                      either direction (so a far-future Timestamp is rejected too); null disables the check
+     * @param ClockInterface|null $clock                    time source for the age check; the system clock when null
+     *
+     * @throws \InvalidArgumentException if an entry is not a string or not a valid regex
      */
     public function __construct(
         private readonly MessageValidator $messageValidator,
         #[Autowire(service: PayloadConverter::class)]
         private readonly PayloadConverterInterface $payloadConverter,
+        #[Autowire(param: 'bangpound_sns.topic_arns')]
+        array $topicArns,
+        private readonly bool $requireSignatureVersion2 = false,
+        private readonly ?int $maxAgeSeconds = null,
+        private readonly ?ClockInterface $clock = null,
     ) {
+        $patterns = [];
+        foreach ($topicArns as $index => $pattern) {
+            if (!\is_string($pattern)) {
+                throw new \InvalidArgumentException(\sprintf('SNS topic ARN pattern #%s must be a string.', $index));
+            }
+            $regex = self::DELIMITER.'^(?:'.$pattern.')$'.self::DELIMITER.'D';
+            if (false === @preg_match($regex, '')) {
+                throw new \InvalidArgumentException(\sprintf('SNS topic ARN pattern #%s "%s" is not a valid regex: %s', $index, $pattern, preg_last_error_msg()));
+            }
+            $patterns[] = $regex;
+        }
+        $this->topicArnPatterns = $patterns;
     }
 
     protected function getRequestMatcher(): RequestMatcherInterface
@@ -93,6 +131,9 @@ class RequestParser extends AbstractRequestParser
             $message = Message::fromSymfonyRequest($request);
             $this->assertStringFields($message);
             $this->messageValidator->validate($message);
+            $this->assertAllowedTopic($message);
+            $this->assertSignatureVersion($message);
+            $this->assertFresh($message);
         } catch (InvalidSnsMessageException|\InvalidArgumentException|\RuntimeException|\TypeError $e) {
             // \RuntimeException covers \JsonException, non-object JSON, and
             // certificate fetch failures from HTTP clients. The vendor message
@@ -101,6 +142,46 @@ class RequestParser extends AbstractRequestParser
         }
 
         return $message;
+    }
+
+    /**
+     * Runs after signature validation, so TopicArn is the signed value.
+     */
+    private function assertAllowedTopic(Message $message): void
+    {
+        $topicArn = $message['TopicArn'];
+        foreach ($this->topicArnPatterns as $pattern) {
+            if (\is_string($topicArn) && 1 === preg_match($pattern, $topicArn)) {
+                return;
+            }
+        }
+
+        throw new \InvalidArgumentException('SNS message TopicArn is not allowed.');
+    }
+
+    private function assertSignatureVersion(Message $message): void
+    {
+        if ($this->requireSignatureVersion2 && '2' !== $message['SignatureVersion']) {
+            throw new \InvalidArgumentException('SNS message SignatureVersion 2 is required.');
+        }
+    }
+
+    private function assertFresh(Message $message): void
+    {
+        if (null === $this->maxAgeSeconds) {
+            return;
+        }
+
+        try {
+            $sent = new \DateTimeImmutable((string) $message['Timestamp']);
+        } catch (\DateMalformedStringException $e) {
+            throw new \InvalidArgumentException('SNS message Timestamp is not a valid date.', 0, $e);
+        }
+
+        $now = ($this->clock?->now() ?? new \DateTimeImmutable())->getTimestamp();
+        if (abs($now - $sent->getTimestamp()) > $this->maxAgeSeconds) {
+            throw new \InvalidArgumentException('SNS message Timestamp is outside the allowed age.');
+        }
     }
 
     /**

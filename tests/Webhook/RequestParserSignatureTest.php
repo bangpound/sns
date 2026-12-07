@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Webhook\Exception\RejectWebhookException;
@@ -144,6 +145,7 @@ class RequestParserSignatureTest extends TestCase
         $parser = new RequestParser(
             new MessageValidator(static fn (string $url): string => throw new TransportException('Could not fetch certificate.')),
             new PayloadConverter(),
+            ['.*'],
         );
 
         $this->assertRejected(fn () => $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
@@ -151,8 +153,164 @@ class RequestParserSignatureTest extends TestCase
 
     public function testRejectsInvalidCertificateWith406(): void
     {
-        $parser = new RequestParser(new MessageValidator(static fn (string $url): string => 'not a certificate'), new PayloadConverter());
+        $parser = new RequestParser(new MessageValidator(static fn (string $url): string => 'not a certificate'), new PayloadConverter(), ['.*']);
 
+        $this->assertRejected(fn () => $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testAcceptsTopicMatchingAllowlist(): void
+    {
+        $parser = $this->createParser(['arn:aws:sns:us-east-1:999999999999:sender']);
+
+        $this->assertInstanceOf(Notification::class, $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testAcceptsTopicMatchingAnyAllowlistPattern(): void
+    {
+        $parser = $this->createParser(['arn:aws:sns:us-east-1:111111111111:.*', 'arn:aws:sns:[a-z0-9-]+:999999999999:sender']);
+
+        $this->assertInstanceOf(Notification::class, $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testRejectsNotificationFromForeignTopic(): void
+    {
+        $parser = $this->createParser([self::FORGED_TOPIC_ARN]);
+
+        $this->assertRejected(fn () => $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testRejectsSubscriptionConfirmationFromForeignTopic(): void
+    {
+        $payload = self::sign([
+            'Type' => 'SubscriptionConfirmation',
+            'MessageId' => 'm2',
+            'TopicArn' => self::SIGNED_TOPIC_ARN,
+            'Message' => 'confirm',
+            'Timestamp' => '2026-01-01T00:00:00.000Z',
+            'Token' => 'token',
+            'SubscribeURL' => 'https://sns.us-east-1.amazonaws.com/?Action=ConfirmSubscription',
+            'SignatureVersion' => '2',
+            'SigningCertURL' => 'https://sns.us-east-1.amazonaws.com/SimpleNotificationService-test.pem',
+        ]);
+        $parser = $this->createParser([self::FORGED_TOPIC_ARN]);
+
+        $this->assertRejected(fn () => $parser->parse($this->createJsonRequest(self::json($payload)), ''));
+        $this->assertInstanceOf(SubscriptionConfirmation::class, $this->createParser()->parse($this->createJsonRequest(self::json($payload)), ''));
+    }
+
+    public function testAllowlistPatternsAreFullMatch(): void
+    {
+        $payload = self::signedNotification(['TopicArn' => self::SIGNED_TOPIC_ARN.'_evil']);
+
+        $this->assertRejected(fn () => $this->createParser([self::SIGNED_TOPIC_ARN])->parse($this->createJsonRequest(self::json($payload)), ''));
+        $this->assertRejected(fn () => $this->createParser(['sns:us-east-1:999999999999:sender'])->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testEmptyAllowlistRejectsEverything(): void
+    {
+        $this->assertRejected(fn () => $this->createParser([])->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testAllowlistPatternsNeedNoEscapingOfSlashes(): void
+    {
+        $payload = self::signedNotification(['TopicArn' => 'arn:aws:sns:us-east-1:999999999999:a/b#c']);
+
+        $this->assertInstanceOf(Notification::class, $this->createParser(['arn:aws:sns:us-east-1:999999999999:a/b#c'])->parse($this->createJsonRequest(self::json($payload)), ''));
+    }
+
+    public function testRejectsInvalidAllowlistPattern(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createParser(['(unclosed']);
+    }
+
+    public function testRejectsNonStringAllowlistEntry(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createParser([42]);
+    }
+
+    public function testAcceptsSignatureVersion1ByDefault(): void
+    {
+        $request = $this->createJsonRequest(self::json(self::signedNotification(['SignatureVersion' => '1'])));
+
+        $this->assertInstanceOf(Notification::class, $this->createParser()->parse($request, ''));
+    }
+
+    public function testRejectsSignatureVersion1WhenVersion2Required(): void
+    {
+        $request = $this->createJsonRequest(self::json(self::signedNotification(['SignatureVersion' => '1'])));
+
+        $this->assertRejected(fn () => $this->createParser(['.*'], true)->parse($request, ''));
+    }
+
+    public function testAcceptsSignatureVersion2WhenVersion2Required(): void
+    {
+        $request = $this->createJsonRequest(self::json(self::signedNotification()));
+
+        $this->assertInstanceOf(Notification::class, $this->createParser(['.*'], true)->parse($request, ''));
+    }
+
+    private static function clockAt(string $time): ClockInterface
+    {
+        return new class(new \DateTimeImmutable($time)) implements ClockInterface {
+            public function __construct(private readonly \DateTimeImmutable $now)
+            {
+            }
+
+            public function now(): \DateTimeImmutable
+            {
+                return $this->now;
+            }
+        };
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: bool}> now (signed Timestamp is 2026-01-01T00:00:00Z, maxAge 60), accepted
+     */
+    public static function messageAges(): iterable
+    {
+        yield 'fresh' => ['2026-01-01T00:00:30Z', true];
+        yield 'exactly max age' => ['2026-01-01T00:01:00Z', true];
+        yield 'older than max age' => ['2026-01-01T00:01:01Z', false];
+        yield 'future within max age' => ['2025-12-31T23:59:00Z', true];
+        yield 'future beyond max age' => ['2025-12-31T23:58:59Z', false];
+    }
+
+    #[DataProvider('messageAges')]
+    public function testMaxAge(string $now, bool $accepted): void
+    {
+        $parser = $this->createParser(['.*'], false, 60, self::clockAt($now));
+        $request = $this->createJsonRequest(self::json(self::signedNotification()));
+
+        if ($accepted) {
+            $this->assertInstanceOf(Notification::class, $parser->parse($request, ''));
+        } else {
+            $this->assertRejected(fn () => $parser->parse($request, ''));
+        }
+    }
+
+    public function testMaxAgeRejectsUnparseableTimestamp(): void
+    {
+        $parser = $this->createParser(['.*'], false, 60, self::clockAt('2026-01-01T00:00:00Z'));
+        $request = $this->createJsonRequest(self::json(self::signedNotification(['Timestamp' => 'yesterday-ish'])));
+
+        $this->assertRejected(fn () => $parser->parse($request, ''));
+    }
+
+    public function testNoMaxAgeAcceptsOldMessages(): void
+    {
+        $parser = $this->createParser(['.*'], false, null, self::clockAt('2030-01-01T00:00:00Z'));
+
+        $this->assertInstanceOf(Notification::class, $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
+    }
+
+    public function testMaxAgeUsesSystemClockByDefault(): void
+    {
+        $parser = $this->createParser(['.*'], false, 60);
+        $recent = gmdate('Y-m-d\TH:i:s.000\Z', time() - 10);
+
+        $this->assertInstanceOf(Notification::class, $parser->parse($this->createJsonRequest(self::json(self::signedNotification(['Timestamp' => $recent]))), ''));
         $this->assertRejected(fn () => $parser->parse($this->createJsonRequest(self::json(self::signedNotification())), ''));
     }
 
@@ -171,11 +329,14 @@ class RequestParserSignatureTest extends TestCase
         $this->fail('Expected RejectWebhookException.');
     }
 
-    private function createParser(): RequestParser
+    /**
+     * @param array<mixed> $topicArns
+     */
+    private function createParser(array $topicArns = ['.*'], bool $requireSignatureVersion2 = false, ?int $maxAgeSeconds = null, ?ClockInterface $clock = null): RequestParser
     {
         $pem = self::$certificatePem;
 
-        return new RequestParser(new MessageValidator(static fn (string $url): string => $pem), new PayloadConverter());
+        return new RequestParser(new MessageValidator(static fn (string $url): string => $pem), new PayloadConverter(), $topicArns, $requireSignatureVersion2, $maxAgeSeconds, $clock);
     }
 
     private function createJsonRequest(string $body): Request
@@ -195,11 +356,13 @@ class RequestParserSignatureTest extends TestCase
     }
 
     /**
+     * @param array<string, string> $overrides
+     *
      * @return array<string, string>
      */
-    private static function signedNotification(): array
+    private static function signedNotification(array $overrides = []): array
     {
-        $payload = [
+        return self::sign($overrides + [
             'Type' => 'Notification',
             'MessageId' => 'm1',
             'TopicArn' => self::SIGNED_TOPIC_ARN,
@@ -207,8 +370,16 @@ class RequestParserSignatureTest extends TestCase
             'Timestamp' => '2026-01-01T00:00:00.000Z',
             'SignatureVersion' => '2',
             'SigningCertURL' => 'https://sns.us-east-1.amazonaws.com/SimpleNotificationService-test.pem',
-        ];
+        ]);
+    }
 
+    /**
+     * @param array<string, string> $payload
+     *
+     * @return array<string, string>
+     */
+    private static function sign(array $payload): array
+    {
         if (!isset(self::$privateKey)) {
             // Data providers run before setUpBeforeClass(); an unsigned payload
             // is fine for cases that are rejected before signature checking.
@@ -216,7 +387,7 @@ class RequestParserSignatureTest extends TestCase
         }
 
         $stringToSign = (new MessageValidator())->getStringToSign(new AwsMessage($payload + ['Signature' => '']));
-        openssl_sign($stringToSign, $signature, self::$privateKey, OPENSSL_ALGO_SHA256);
+        openssl_sign($stringToSign, $signature, self::$privateKey, '1' === $payload['SignatureVersion'] ? OPENSSL_ALGO_SHA1 : OPENSSL_ALGO_SHA256);
         $payload['Signature'] = base64_encode($signature);
 
         return $payload;

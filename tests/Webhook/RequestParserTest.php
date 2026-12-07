@@ -54,7 +54,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->once())->method('convert')->willReturn(new SubscriptionConfirmation($message));
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'POST', [], [], [], [], $payloadJson);
         $request->headers->set('x-amz-sns-message-type', 'SubscriptionConfirmation');
@@ -90,7 +90,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->once())->method('convert')->willReturn(new Notification($message));
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'POST', [], [], [], [], $payloadJson);
         $request->headers->set('x-amz-sns-message-type', 'Notification');
@@ -127,7 +127,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->once())->method('convert')->willReturn(new UnsubscribeConfirmation($message));
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'POST', [], [], [], [], $payloadJson);
         $request->headers->set('x-amz-sns-message-type', 'UnsubscribeConfirmation');
@@ -147,7 +147,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->never())->method('convert');
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'GET');
         $request->headers->set('x-amz-sns-message-type', 'Notification');
@@ -166,7 +166,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->never())->method('convert');
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'POST', [], [], [], [], 'not-json');
         $request->headers->set('Content-Type', 'text/plain');
@@ -201,7 +201,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->never())->method('convert');
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'POST', [], [], [], [], $payloadJson);
         $request->headers->set('x-amz-sns-message-type', 'SubscriptionConfirmation');
@@ -239,7 +239,7 @@ EOF;
         $payloadConverter = $this->getMockBuilder(PayloadConverterInterface::class)->getMock();
         $payloadConverter->expects($this->once())->method('convert')->willThrowException(new \UnexpectedValueException('Unknown SNS message type "Bogus".'));
 
-        $parser = new RequestParser($validator, $payloadConverter);
+        $parser = new RequestParser($validator, $payloadConverter, ['.*']);
 
         $request = Request::create('/', 'POST', [], [], [], [], $payloadJson);
         $request->headers->set('x-amz-sns-message-type', 'Notification');
