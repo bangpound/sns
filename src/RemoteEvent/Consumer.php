@@ -14,7 +14,7 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
 
 /**
  * The `sns` remote event consumer: dispatches each event to the handler
- * tagged `app.sns.handler` whose `type` attribute equals the event name
+ * tagged `bangpound_sns.handler` whose `type` attribute equals the event name
  * (Notification, SubscriptionConfirmation or UnsubscribeConfirmation).
  *
  * An event type with no registered handler is silently ignored.
@@ -28,7 +28,7 @@ class Consumer implements ConsumerInterface, LoggerAwareInterface
      * @param ContainerInterface $locator The service locator of SNS handlers. One for each SNS message type.
      */
     public function __construct(
-        #[AutowireLocator('app.sns.handler', indexAttribute: 'type')]
+        #[AutowireLocator('bangpound_sns.handler', indexAttribute: 'type')]
         private readonly ContainerInterface $locator,
     ) {
         $this->logger = new NullLogger();

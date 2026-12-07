@@ -56,19 +56,19 @@ services:
     # Autowires MessageValidator and (by #[Autowire]) PayloadConverter.
     Bangpound\Sns\Webhook\RequestParser: ~
 
-    # Registered as the `sns` consumer; collects services tagged app.sns.handler,
+    # Registered as the `sns` consumer; collects services tagged bangpound_sns.handler,
     # indexed by their `type` attribute.
     Bangpound\Sns\RemoteEvent\Consumer: ~
 
     # Handlers: one per event type. Types without a handler are ignored.
     Bangpound\Sns\RemoteEvent\SubscriptionConfirmationHttpGetConsumer:
-        tags: [{ name: app.sns.handler, type: SubscriptionConfirmation }]
+        tags: [{ name: bangpound_sns.handler, type: SubscriptionConfirmation }]
 
     Bangpound\Sns\RemoteEvent\UnsubscribeConfirmationConsumer:
-        tags: [{ name: app.sns.handler, type: UnsubscribeConfirmation }]
+        tags: [{ name: bangpound_sns.handler, type: UnsubscribeConfirmation }]
 
     App\Sns\MyNotificationHandler:   # your ConsumerInterface implementation
-        tags: [{ name: app.sns.handler, type: Notification }]
+        tags: [{ name: bangpound_sns.handler, type: Notification }]
 ```
 
 `config/packages/webhook.yaml`:
@@ -97,7 +97,7 @@ Each handler implements Symfony's `ConsumerInterface`. The library provides:
           - { region: 'us-west-2', version: '2010-03-31' }
 
   Bangpound\Sns\RemoteEvent\SubscriptionConfirmationApiConsumer:
-      tags: [{ name: app.sns.handler, type: SubscriptionConfirmation }]
+      tags: [{ name: bangpound_sns.handler, type: SubscriptionConfirmation }]
   ```
 
 - `UnsubscribeConfirmationConsumer` logs the unsubscribe confirmation.
@@ -123,49 +123,20 @@ The underlying `Bangpound\Sns\Message` is available as `$event->message`, which 
 
 It takes an optional `Symfony\Contracts\Cache\CacheInterface` and a TTL in seconds (default 86400). Only `200` responses whose body contains `-----BEGIN CERTIFICATE-----` are cached; failures never are. Without a cache, every validation fetches the certificate. This needs `symfony/cache-contracts` (and an implementation such as `symfony/cache`).
 
-> **Upgrading:** `HttpClient\FakeCacheHeaderClient` and `FakeCacheHeaderResponse` were removed (breaking change), as was the `certificate_client.http_client.caching` service they were meant to feed. Pass a cache to `CertificateClient` instead.
-
 ## Security
 
 - **The signature is the only authentication.** `RequestParser` validates it against the raw request body, parsed once; the converter only ever sees the verified data. The `x-amz-sns-*` headers are a pre-filter to cheaply reject unrelated traffic, not proof of origin. The webhook `secret` is unused: SNS does not sign requests with a shared secret.
 - **Any AWS account can send your endpoint validly signed messages.** Anyone can subscribe your URL to a topic in their own account, and the signature will be valid. The shipped confirmation consumers confirm every such request, and your `Notification` handler will receive anything those topics publish. Consumers should check `getTopicArn()` against an allowlist of topics (or at least of account IDs) before acting. A built-in allowlist is under consideration and tracked separately; until then, do it in your handlers.
-- **`MessageDecoder` patterns** are full-match. Pin the account ID in `topic_arn` patterns, or a same-named topic in another account matches.
 - **Unsigned fields are untrusted.** The signature covers `Message`, `MessageId`, `Subject`, `Timestamp`, `TopicArn`, `Type` and, for confirmations, `SubscribeURL` and `Token`. `UnsubscribeURL`, `MessageAttributes` and any extra keys are not covered, so an attacker who replays a captured message can change them. Never fetch `getUnsubscribeURL()` without checking the host (the way `SubscriptionConfirmationHttpGetConsumer` does for `SubscribeURL`), and never trust `MessageAttributes`.
 - **Handlers must be idempotent on `MessageId`.** There is no timestamp or replay check, so a captured message can be replayed, and SNS itself retries deliveries and may deliver duplicates.
 - **`SignatureVersion` 1 (SHA1) is accepted** as well as 2 (SHA256), because SNS topics may still sign with version 1.
 - **Raw message delivery is not supported.** The body must be the SNS JSON envelope; anything else is rejected with `406`.
 
-## Routing notifications to messages (optional)
+## Upgrading from 0.1
 
-`Messenger\MessageDecoder` turns a `Notification` into an object of your choosing, typically a Symfony Messenger message. It matches the topic ARN, and optionally the subject, against regex patterns. It reads its routing table from the `sns_router` container parameter and finds factories in services tagged `app.sns.message_factory`.
-
-```yaml
-parameters:
-    sns_router:
-        -   factory: App\Sns\DonationMessageFactory
-            topic_arn:
-                - 'arn:aws:sns:(?<region>[\w-]+):123456789012:donation_notifications'
-            subject:
-                - '(?<subject>.+) Notification'
-```
-
-Register the decoder and tag each factory (a callable service, referenced by its service id in `factory`):
-
-```yaml
-services:
-    Bangpound\Sns\Messenger\MessageDecoder: ~   # reads %sns_router% and the app.sns.message_factory locator
-
-    App\Sns\DonationMessageFactory:
-        tags: [app.sns.message_factory]
-```
-
-```php
-$message = $decoder($notification->getTopicArn(), $notification->getSubject(), $notification);
-```
-
-Patterns are regular expression bodies without delimiters, and each must match the whole topic ARN or subject (they are anchored, as if wrapped in `^(?:...)$`). Pin the account ID, as in the example, so a topic with the same name in another AWS account cannot match. A route applies when the topic ARN matches one of its `topic_arn` patterns and, if the route has `subject` patterns, the subject is not null and matches one of them. `subject` is optional; a route without it applies to any subject, including none. Exactly one route must apply. Otherwise the decoder throws a `RuntimeException`. Invalid routes or patterns throw an `InvalidArgumentException` when the decoder is constructed.
-
-The factory is called with the `Notification`, then one array of named captures for each matching `topic_arn` pattern, then one for each matching `subject` pattern.
+- **Handler tag renamed:** `app.sns.handler` is now `bangpound_sns.handler`. Update the tags on your handler services; the `type` attribute is unchanged.
+- **`Messenger\MessageDecoder` removed**, together with the `sns_router` parameter and the `app.sns.message_factory` tag. Remove them from your configuration and route notifications in your own `Notification` handler.
+- **Caching helpers removed:** `HttpClient\FakeCacheHeaderClient`, `FakeCacheHeaderResponse` and the `certificate_client.http_client.caching` service are gone. Pass a cache to `CertificateClient` instead.
 
 ## Development
 
