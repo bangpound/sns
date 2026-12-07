@@ -51,7 +51,7 @@ class RequestParser extends AbstractRequestParser
 
     /**
      * Control character delimiter, so patterns containing `/`, `#` and so on
-     * need no escaping (same convention as MessageDecoder).
+     * need no escaping.
      */
     private const string DELIMITER = "\x01";
 
