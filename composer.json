@@ -4,7 +4,7 @@
     "description": "AWS SNS webhook integration for Symfony Webhook and RemoteEvent components",
     "license": "MIT",
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.3",
         "aws/aws-php-sns-message-validator": "^1.10.3",
         "psr/container": "^2.0",
         "psr/log": "^3.0",
